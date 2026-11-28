@@ -11,6 +11,11 @@ import {
   tabs as chromeTabs,
 } from '../../src/entries/chrome.ts';
 import {
+  browser as chromeSlimBrowser,
+  getBrowserInfo as getChromeSlimInfo,
+  tabs as chromeSlimTabs,
+} from '../../src/entries/chrome-slim.ts';
+import {
   browser as chromiumBrowser,
   getBrowserInfo as getChromiumInfo,
   tabs as chromiumTabs,
@@ -35,14 +40,19 @@ type Equal<Left, Right> =
 type Expect<Value extends true> = Value;
 
 type ChromeTabs = Expect<Equal<typeof chromeTabs, TabsApi>>;
+type ChromeSlimTabs = Expect<Equal<typeof chromeSlimTabs, TabsApi>>;
 type ChromiumTabs = Expect<Equal<typeof chromiumTabs, TabsApi>>;
 type EdgeTabs = Expect<Equal<typeof edgeTabs, TabsApi>>;
 type FirefoxTabs = Expect<Equal<typeof firefoxTabs, TabsApi>>;
 type ChromeBrowser = Expect<Equal<typeof chromeBrowser, RootBrowser>>;
+type ChromeSlimBrowser = Expect<Equal<typeof chromeSlimBrowser, RootBrowser>>;
 type ChromiumBrowser = Expect<Equal<typeof chromiumBrowser, RootBrowser>>;
 type EdgeBrowser = Expect<Equal<typeof edgeBrowser, RootBrowser>>;
 type FirefoxBrowser = Expect<Equal<typeof firefoxBrowser, RootBrowser>>;
 type ChromeInfo = Expect<Equal<ReturnType<typeof getChromeInfo>, RootBrowserInfo>>;
+type ChromeSlimInfo = Expect<
+  Equal<ReturnType<typeof getChromeSlimInfo>, RootBrowserInfo>
+>;
 type ChromiumInfo = Expect<
   Equal<ReturnType<typeof getChromiumInfo>, RootBrowserInfo>
 >;
@@ -55,14 +65,17 @@ describe('browser-specific entry types', () => {
   it('exposes the same public surface as the root entry', () => {
     const assertions = [
       true satisfies ChromeTabs,
+      true satisfies ChromeSlimTabs,
       true satisfies ChromiumTabs,
       true satisfies EdgeTabs,
       true satisfies FirefoxTabs,
       true satisfies ChromeBrowser,
+      true satisfies ChromeSlimBrowser,
       true satisfies ChromiumBrowser,
       true satisfies EdgeBrowser,
       true satisfies FirefoxBrowser,
       true satisfies ChromeInfo,
+      true satisfies ChromeSlimInfo,
       true satisfies ChromiumInfo,
       true satisfies EdgeInfo,
       true satisfies FirefoxInfo,

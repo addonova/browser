@@ -15,7 +15,13 @@ const ALL_ADAPTERS = [
   'adapters/firefox/index.js',
 ] as const;
 
-type Target = 'chrome' | 'chromium' | 'edge' | 'firefox' | 'runtime';
+type Target =
+  | 'chrome'
+  | 'chrome-slim'
+  | 'chromium'
+  | 'edge'
+  | 'firefox'
+  | 'runtime';
 
 function aliasFor(target: Target): Record<string, string> {
   const entry =
@@ -100,6 +106,24 @@ function installChrome(): ChromeEnvironment {
       id: 'build-test',
       getManifest: () => ({ manifest_version: 3 }),
     },
+    action: {
+      setBadgeText: (
+        _details: unknown,
+        callback?: (error?: unknown) => void,
+      ) => {
+        callback?.();
+      },
+    },
+    storage: {
+      local: {
+        get: (
+          _keys: unknown,
+          callback: (values: Record<string, unknown>) => void,
+        ) => {
+          callback({ key: 'value' });
+        },
+      },
+    },
     tabs: {
       query: (_info: unknown, callback: (tabs: unknown[]) => void) => {
         callback([{ id: 1 }]);
@@ -128,6 +152,39 @@ describe('build-time browser selection', () => {
     expect(has(result, 'adapters/firefox/index.js')).toBe(false);
     expect(has(result, 'adapters/edge/index.js')).toBe(false);
     expect(has(result, 'browser/resolve.js')).toBe(false);
+  });
+
+  it('uses the slim Chrome entry without detection or MV2 action code', async () => {
+    const environment = installChrome();
+
+    try {
+      const result = await bundle('slim', 'chrome-slim');
+      const output = text(result);
+
+      expect(has(result, 'adapters/chrome/index.js')).toBe(true);
+      expect(has(result, 'adapters/chromium/index.js')).toBe(true);
+      expect(has(result, 'api/action/mv3.js')).toBe(true);
+      expect(has(result, 'api/action/index.js')).toBe(false);
+      expect(has(result, 'browser/detect.js')).toBe(false);
+      expect(has(result, 'browser/info-core.js')).toBe(false);
+      expect(has(result, 'browser/info.js')).toBe(false);
+      expect(has(result, 'browser/resolve.js')).toBe(false);
+      expect(has(result, 'build/target.js')).toBe(false);
+      expect(has(result, 'adapters/firefox/index.js')).toBe(false);
+      expect(has(result, 'adapters/edge/index.js')).toBe(false);
+      expect(output).not.toContain('ACTION_AREAS');
+      expect(output).not.toContain('browserAction');
+      expect(output).not.toContain('pageAction');
+      expect(output).not.toContain('isManifestVersion');
+
+      const module = await execute(result);
+      const run = module.run as () => Promise<number>;
+
+      await expect(run()).resolves.toBe(11);
+      expect(environment.listeners).toHaveLength(0);
+    } finally {
+      removeChrome();
+    }
   });
 
   it('keeps only Firefox implementations for Firefox', async () => {

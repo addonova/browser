@@ -17,17 +17,19 @@ dependencies.
 | --- | --- |
 | `@addonova/browser` | Runtime adapter resolution for Chrome, Chromium, Firefox, and Edge. |
 | `@addonova/browser/chrome` | Fixed Chrome target; shares the Chromium adapter implementation. |
+| `@addonova/browser/chrome-slim` | Fixed Chrome MV3 target with no cross-browser detection or MV2 action lookup. |
 | `@addonova/browser/chromium` | Fixed Chromium target. |
 | `@addonova/browser/edge` | Fixed Edge target; shares the Chromium adapter implementation. |
 | `@addonova/browser/firefox` | Fixed Firefox target. |
 
-All five entries expose the same public API: the `browser` object, every named
+All six entries expose the same public API: the `browser` object, every named
 namespace, `browserInfo`, `getBrowserInfo`, `supports`, `getAvailability`,
 `isBrowserSupported`, shared error/Promise/event helpers, and public types.
 
 The subpaths are intended for build tools. Application code should normally
 continue to import from `@addonova/browser`; the build integration performs the
-alias.
+alias. Addonova selects `@addonova/browser/chrome-slim` automatically for Chrome
+MV3 bundle builds and keeps `@addonova/browser/chrome` for Chrome MV2.
 
 ## Alias contract
 

@@ -22,6 +22,10 @@
       "types": "./dist/entries/chrome.d.ts",
       "import": "./dist/entries/chrome.js"
     },
+    "./chrome-slim": {
+      "types": "./dist/entries/chrome-slim.d.ts",
+      "import": "./dist/entries/chrome-slim.js"
+    },
     "./chromium": {
       "types": "./dist/entries/chromium.d.ts",
       "import": "./dist/entries/chromium.js"

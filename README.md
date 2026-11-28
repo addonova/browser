@@ -515,9 +515,10 @@ import { tabs } from '@addonova/browser/chrome';
 ```
 
 Chrome, Chromium, and Edge share the Chromium adapter implementation. Firefox
-uses a separate Gecko adapter with native Promises. All entries expose the same
-public surface. Application code should normally import the root; the build
-integration chooses the subpath.
+uses a separate Gecko adapter with native Promises. The `chrome-slim` subpath is
+a Chrome MV3-only variant that skips cross-browser detection and MV2 action
+lookup. All entries expose the same public surface. Application code should
+normally import the root; the build integration chooses the subpath.
 
 ## Browser-specific tree shaking
 
@@ -549,7 +550,9 @@ API. See [`docs/build-integration.md`](docs/build-integration.md).
 
 Fixed subpaths also avoid runtime compile-target validation. A bundle that only
 imports `getBrowserInfo()` from `@addonova/browser/chrome` does not retain
-`BROWSER_TARGETS` or the `build/target` fallback logic.
+`BROWSER_TARGETS` or the `build/target` fallback logic. `@addonova/browser/chrome-slim`
+additionally drops `browser/detect`, `browser/info-core`, and MV2 `ACTION_AREAS`
+code while preserving the same public API.
 
 ## Build-time API selection
 

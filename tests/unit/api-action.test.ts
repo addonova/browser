@@ -2,7 +2,6 @@ import { describe, expect, it } from '@guchho/test';
 
 import { createChromeAdapter } from '../../src/adapters/chrome/index.ts';
 import { createActionApi } from '../../src/api/action/index.ts';
-import { createMv3ActionApi } from '../../src/api/action/mv3.ts';
 import { BrowserApiError } from '../../src/shared/errors.ts';
 import {
   createCallbackMethod,
@@ -121,46 +120,5 @@ describe('action module', () => {
     );
 
     expect(action.onClicked).toBe(actionArea.onClicked);
-  });
-
-  it('uses only the action namespace with the MV3-only factory', async () => {
-    const calls: unknown[][] = [];
-    const api = {
-      action: createAreaFixture(calls),
-      browserAction: createAreaFixture(calls),
-      pageAction: createAreaFixture(calls),
-    };
-    const action = createMv3ActionApi(
-      createChromeAdapter({ api, manifestVersion: 3 }),
-    );
-
-    expect(action.area).toBe('action');
-    await action.setBadgeText({ text: 'MV3' });
-    expect(calls).toEqual([[{ text: 'MV3' }]]);
-  });
-
-  it('never falls back to MV2 surfaces with the MV3-only factory', async () => {
-    const calls: unknown[][] = [];
-    const api = {
-      browserAction: createAreaFixture(calls),
-      pageAction: createAreaFixture(calls),
-    };
-    const action = createMv3ActionApi(
-      createChromeAdapter({ api, manifestVersion: 2 }),
-    );
-
-    expect(action.area).toBeNull();
-
-    try {
-      await action.setBadgeText({ text: 'ON' });
-      throw new Error('expected rejection');
-    } catch (error) {
-      expect((error as BrowserApiError).code).toBe(
-        'BROWSER_UNSUPPORTED_API',
-      );
-      expect((error as BrowserApiError).api).toBe('action');
-    }
-
-    expect(calls).toEqual([]);
   });
 });

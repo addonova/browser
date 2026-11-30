@@ -37,6 +37,26 @@ describe('chromium adapters', () => {
     expect(chromium.engine).toBe('chromium');
   });
 
+  it('supports Opera and Naver through the shared Chromium adapter', () => {
+    const opera = createChromiumAdapter({
+      target: 'opera',
+      api,
+      manifestVersion: 3,
+    });
+    const naver = createChromiumAdapter({
+      target: 'naver',
+      api,
+      manifestVersion: 3,
+    });
+
+    expect(opera.target).toBe('opera');
+    expect(naver.target).toBe('naver');
+    expect(opera.engine).toBe('chromium');
+    expect(naver.engine).toBe('chromium');
+    expect(opera.supports({ namespace: 'tabs', method: 'query' })).toBe(true);
+    expect(naver.supports({ namespace: 'tabs', method: 'query' })).toBe(true);
+  });
+
   it('applies browser-specific capability overrides', () => {
     const edge = createEdgeAdapter({
       api,

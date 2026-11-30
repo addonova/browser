@@ -45,6 +45,19 @@ describe('action module', () => {
     ]);
   });
 
+  it('ignores MV2 surfaces for MV3', () => {
+    const calls: unknown[][] = [];
+    const api = {
+      browserAction: createAreaFixture(calls),
+      pageAction: createAreaFixture(calls),
+    };
+    const action = createActionApi(
+      createChromeAdapter({ api, manifestVersion: 3 }),
+    );
+
+    expect(action.area).toBeNull();
+  });
+
   it('prefers browserAction for MV2', () => {
     const calls: unknown[][] = [];
     const api = {

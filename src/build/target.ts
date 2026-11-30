@@ -3,8 +3,6 @@ import type { BrowserTarget } from '../shared/capabilities.ts';
 
 export type CompileTarget = BrowserTarget | 'auto';
 
-declare const __ADDONOVA_BROWSER__: unknown;
-
 export function normalizeCompileTarget(value: unknown): CompileTarget {
   if (value === 'auto' || value === undefined || value === null || value === '') {
     return 'auto';

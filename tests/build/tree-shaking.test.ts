@@ -15,6 +15,27 @@ const ALL_ADAPTERS = [
   'adapters/firefox/index.js',
 ] as const;
 
+const ALL_APIS = [
+  'api/action/index.js',
+  'api/alarms/index.js',
+  'api/bookmarks/index.js',
+  'api/commands/index.js',
+  'api/context-menus/index.js',
+  'api/cookies/index.js',
+  'api/downloads/index.js',
+  'api/i18n/index.js',
+  'api/notifications/index.js',
+  'api/permissions/index.js',
+  'api/runtime/index.js',
+  'api/scripting/index.js',
+  'api/sessions/index.js',
+  'api/storage/index.js',
+  'api/tabs/index.js',
+  'api/web-navigation/index.js',
+  'api/web-request/index.js',
+  'api/windows/index.js',
+] as const;
+
 type Target =
   | 'chrome'
   | 'chromium'
@@ -134,6 +155,23 @@ function installChrome(): ChromeEnvironment {
   };
 
   return { listeners };
+}
+
+function installBrowserAction(): void {
+  (globalThis as Record<string, unknown>).chrome = {
+    runtime: {
+      id: 'build-test',
+      getManifest: () => ({ manifest_version: 2 }),
+    },
+    browserAction: {
+      setBadgeText: (
+        _details: unknown,
+        callback?: (error?: unknown) => void,
+      ) => {
+        callback?.();
+      },
+    },
+  };
 }
 
 function removeChrome(): void {
@@ -273,6 +311,78 @@ describe('API-level tree shaking', () => {
     for (const result of [opera, naver]) {
       expect(text(result).length).toBeLessThan(runtimeSize);
       expect(text(result).length).toBeLessThan(80_000);
+    }
+  });
+});
+
+describe('manifest helper selection', () => {
+  it('keeps only MV3 action logic in a defined MV3 build', async () => {
+    const result = await bundle('action', 'chrome', {
+      define: { __ADDONOVA_MANIFEST_VERSION__: '3' },
+      minify: true,
+    });
+    const output = text(result);
+
+    expect(has(result, 'api/action/index.js')).toBe(true);
+    expect(output).toContain('"action"');
+    expect(output).not.toContain('browserAction');
+    expect(output).not.toContain('pageAction');
+
+    const environment = installChrome();
+
+    try {
+      const module = await execute(result);
+      const run = module.run as () => Promise<string | null>;
+      await expect(run()).resolves.toBe('action');
+    } finally {
+      removeChrome();
+    }
+
+    expect(environment.listeners).toHaveLength(0);
+  });
+
+  it('keeps MV2 compatibility logic in a defined MV2 build', async () => {
+    const result = await bundle('action', 'chrome', {
+      define: { __ADDONOVA_MANIFEST_VERSION__: '2' },
+      minify: true,
+    });
+    const output = text(result);
+
+    expect(has(result, 'api/action/index.js')).toBe(true);
+    expect(output).toContain('browserAction');
+    expect(output).toContain('pageAction');
+
+    installBrowserAction();
+
+    try {
+      const module = await execute(result);
+      const run = module.run as () => Promise<string | null>;
+      await expect(run()).resolves.toBe('browserAction');
+    } finally {
+      removeChrome();
+    }
+  });
+
+  it('applies the shared define across every API module', async () => {
+    const mv3 = await bundle('all-apis', 'chrome', {
+      define: { __ADDONOVA_MANIFEST_VERSION__: '3' },
+      minify: true,
+    });
+    const mv2 = await bundle('all-apis', 'chrome', {
+      define: { __ADDONOVA_MANIFEST_VERSION__: '2' },
+      minify: true,
+    });
+
+    for (const result of [mv3, mv2]) {
+      for (const api of ALL_APIS) {
+        expect(has(result, api)).toBe(true);
+      }
+
+      expect(text(result)).not.toContain('__ADDONOVA_MANIFEST_VERSION__');
+
+      const module = await execute(result);
+      const run = module.run as () => Promise<number>;
+      await expect(run()).resolves.toBe(18);
     }
   });
 });

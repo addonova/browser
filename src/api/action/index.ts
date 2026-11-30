@@ -8,6 +8,7 @@ import type {
   SetIconDetails,
   SetTitleDetails,
 } from '../../types/action.ts';
+import { isManifestVersion } from '../../shared/capabilities.ts';
 import {
   callAsync,
   isCapabilityAvailable,
@@ -15,19 +16,17 @@ import {
   unsupportedApiError,
 } from '../helpers.ts';
 
-const ACTION_AREAS: readonly ActionArea[] = [
-  'action',
-  'browserAction',
-  'pageAction',
-];
-
 export function resolveActionArea(
   adapter: BrowserAdapter,
 ): ActionArea | null {
-  const candidates =
-    adapter.manifestVersion === 2
-      ? (['browserAction', 'action', 'pageAction'] as const)
-      : ACTION_AREAS;
+  const useMv2 =
+    typeof __ADDONOVA_MANIFEST_VERSION__ === 'undefined'
+      ? isManifestVersion(adapter.manifestVersion) &&
+        adapter.manifestVersion === 2
+      : __ADDONOVA_MANIFEST_VERSION__ === 2;
+  const candidates = useMv2
+    ? (['browserAction', 'action', 'pageAction'] as const)
+    : (['action'] as const);
 
   for (const area of candidates) {
     if (isCapabilityAvailable(adapter, [area])) {

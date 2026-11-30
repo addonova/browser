@@ -9,9 +9,11 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- `@addonova/browser/chrome-slim`, a Chrome MV3-only entry with the same public
-  API as the Chrome entry but without cross-browser detection, compile-target
-  fallback, or MV2 action lookup.
+- Fixed `@addonova/browser/opera` and `@addonova/browser/naver` entries using the
+  Chromium adapter; both are MV3-only build targets.
+- Public `opera` and `naver` target exports and compile-target values, with
+  runtime detection for Opera (`OPR/`) and Naver Whale (`Whale/`) before the
+  generic Chrome branch.
 
 ## [0.2.1] - 2026-11-14
 

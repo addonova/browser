@@ -6,7 +6,7 @@ import {
 } from '../shared/adapter.ts';
 
 export interface ChromiumAdapterOptions {
-  target: 'chrome' | 'chromium' | 'edge';
+  target: 'chrome' | 'chromium' | 'edge' | 'opera' | 'naver';
   api: unknown;
   manifestVersion: ManifestVersion | null;
   callbackBased?: boolean;

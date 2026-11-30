@@ -11,9 +11,9 @@ This guide uses the Addonova build output and the helpers from
 - A built extension. Run `addonova build` and use `dist/chrome`.
 - `@addonova/browser` installed in the extension project.
 
-Playwright's extension support is Chromium-only. Firefox and Edge extension
-loading is not covered by the standard Playwright persistent context and is
-still verified manually with the procedure in
+Playwright's extension support is Chromium-only. Edge, Firefox, Opera, and
+Naver Whale extension loading is not covered by the standard Playwright
+persistent context and is still verified manually with the procedure in
 [`integration-testing.md`](integration-testing.md).
 
 ## Configuration

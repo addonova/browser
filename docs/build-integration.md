@@ -15,21 +15,24 @@ dependencies.
 
 | Import | Behavior |
 | --- | --- |
-| `@addonova/browser` | Runtime adapter resolution for Chrome, Chromium, Firefox, and Edge. |
+| `@addonova/browser` | Runtime adapter resolution for Chrome, Chromium, Edge, Firefox, Opera, and Naver. |
 | `@addonova/browser/chrome` | Fixed Chrome target; shares the Chromium adapter implementation. |
-| `@addonova/browser/chrome-slim` | Fixed Chrome MV3 target with no cross-browser detection or MV2 action lookup. |
 | `@addonova/browser/chromium` | Fixed Chromium target. |
 | `@addonova/browser/edge` | Fixed Edge target; shares the Chromium adapter implementation. |
 | `@addonova/browser/firefox` | Fixed Firefox target. |
+| `@addonova/browser/opera` | Fixed Opera target; full Chromium-family entry. |
+| `@addonova/browser/naver` | Fixed Naver Whale target; full Chromium-family entry. |
 
-All six entries expose the same public API: the `browser` object, every named
-namespace, `browserInfo`, `getBrowserInfo`, `supports`, `getAvailability`,
+Every listed entry exposes the same public API: the `browser` object, every
+named namespace, `browserInfo`, `getBrowserInfo`, `supports`, `getAvailability`,
 `isBrowserSupported`, shared error/Promise/event helpers, and public types.
 
-The subpaths are intended for build tools. Application code should normally
-continue to import from `@addonova/browser`; the build integration performs the
-alias. Addonova selects `@addonova/browser/chrome-slim` automatically for Chrome
-MV3 bundle builds and keeps `@addonova/browser/chrome` for Chrome MV2.
+The six public fixed entries are the public targets, in the order shown above.
+Opera and Naver are full fixed entries using the Chromium adapter and are
+MV3-only at the Addonova build level. The subpaths are intended for build tools;
+application code should normally continue to import from `@addonova/browser`.
+Addonova maps each bundle target to its matching fixed subpath for both Chrome
+MV2 and MV3. No internal build-only subpath exists.
 
 ## Alias contract
 
@@ -115,7 +118,8 @@ export default {
 ## Compile-time definition
 
 The optional global definition `__ADDONOVA_BROWSER__` accepts the string
-expressions `'chrome'`, `'chromium'`, `'firefox'`, `'edge'`, or `'auto'`:
+expressions `'chrome'`, `'chromium'`, `'edge'`, `'firefox'`, `'opera'`, `'naver'`,
+or `'auto'`:
 
 ```js
 define: {
@@ -136,8 +140,12 @@ exclude other adapter implementations from the bundle.
 Verified against generated Guchho bundles in `tests/build/tree-shaking.test.ts`:
 
 - Chrome keeps `chrome` + shared `chromium`, removes Firefox and Edge.
-- Firefox keeps only `firefox`, removes Chrome, Chromium, and Edge.
+- Chromium keeps shared `chromium`, removes Chrome-specific, Edge-specific,
+  and Firefox code.
 - Edge keeps `edge` + shared `chromium`, removes Chrome and Firefox.
+- Firefox keeps only `firefox`, removes Chrome, Chromium, and Edge.
+- Opera and Naver keep shared `chromium`, remove `chrome`, `edge`, and
+  `firefox`, and do not retain runtime target resolution.
 - Importing only `tabs` removes storage, bookmarks, downloads, notifications,
   and cookies.
 - Importing `tabs` and `storage` keeps both and still removes unused modules.
@@ -150,8 +158,11 @@ Verified against generated Guchho bundles in `tests/build/tree-shaking.test.ts`:
 
 Addonova should implement build-time selection purely as bundler configuration:
 
-- Map `--browser chrome|chromium|firefox|edge` to the matching subpath alias.
+- Map `--browser chrome|chromium|edge|firefox|opera|naver` to the matching
+  subpath alias.
 - Set `__ADDONOVA_BROWSER__` to the same target when a definition is useful.
+- Use the full `@addonova/browser/opera` and `@addonova/browser/naver` entries
+  for their MV3-only build targets.
 - Keep `@addonova/browser` external when the host extension build intentionally
   resolves the package at runtime; aliasing and externalization are mutually
   exclusive.

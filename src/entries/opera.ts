@@ -1,6 +1,6 @@
-import { createChromeAdapter } from '../adapters/chrome/index.ts';
+import { createChromiumAdapter } from '../adapters/chromium/index.ts';
 import type { BrowserAdapter } from '../adapters/types.ts';
-import { createMv3ActionApi as createActionApi } from '../api/action/mv3.ts';
+import { createActionApi } from '../api/action/index.ts';
 import { createAlarmsApi } from '../api/alarms/index.ts';
 import { createBookmarksApi } from '../api/bookmarks/index.ts';
 import { createCommandsApi } from '../api/commands/index.ts';
@@ -20,13 +20,17 @@ import { createTabsApi } from '../api/tabs/index.ts';
 import { createWebNavigationApi } from '../api/web-navigation/index.ts';
 import { createWebRequestApi } from '../api/web-request/index.ts';
 import { createWindowsApi } from '../api/windows/index.ts';
-import type { BrowserInfo } from '../browser/info-core.ts';
-import type { BrowserInfoOptions } from '../browser/info.ts';
+import { detectBrowser } from '../browser/detect.ts';
+import { readManifestVersion } from '../browser/info-core.ts';
+import type { BrowserInfo, BrowserInfoOptions } from '../browser/info.ts';
 import type {
   ApiAvailability,
   CapabilityQuery,
 } from '../shared/capabilities.ts';
-import { readProperty } from '../shared/objects.ts';
+import {
+  createFixedBrowserInfo,
+  getFixedBrowserInfo,
+} from './info.ts';
 import {
   availabilityWith,
   isSupportedWith,
@@ -38,13 +42,6 @@ import {
   createProxyServices,
 } from './utilities.ts';
 
-export * from './shared-exports.ts';
-export type * from '../types/index.ts';
-
-type SlimBrowserInfoOptions = Omit<BrowserInfoOptions, 'target'>;
-
-const CHROME_VERSION_PATTERN = /(?:Chrome|CriOS)\/([\d.]+)/;
-
 let cached: BrowserAdapter | null | undefined;
 
 const provider: AdapterProvider = () => {
@@ -52,74 +49,22 @@ const provider: AdapterProvider = () => {
     return cached;
   }
 
-  const api = readProperty(globalThis, 'chrome');
-  const runtime = readProperty(api, 'runtime');
-  const id = readProperty(runtime, 'id');
-  const chromeApi =
-    typeof id === 'string' && id !== '' ? api : null;
+  const detection = detectBrowser({ resolveName: false });
 
   cached =
-    chromeApi === null
+    detection.api === null
       ? null
-      : /*#__PURE__*/ createChromeAdapter({
-          api: chromeApi,
-          manifestVersion: 3,
-          callbackBased: true,
+      : createChromiumAdapter({
+          target: 'opera',
+          api: detection.api,
+          manifestVersion: readManifestVersion(detection.api),
+          callbackBased: detection.callbackBased,
         });
 
   return cached;
 };
 
 const adapter = createLazyAdapter(provider);
-
-function readUserAgent(options: SlimBrowserInfoOptions): string | null {
-  if (options.userAgent === undefined) {
-    const navigator = readProperty(options.scope ?? globalThis, 'navigator');
-    const userAgent = readProperty(navigator, 'userAgent');
-
-    return typeof userAgent === 'string' && userAgent !== ''
-      ? userAgent
-      : null;
-  }
-
-  return options.userAgent === '' ? null : options.userAgent;
-}
-
-function readChromeInfo(options: SlimBrowserInfoOptions = {}): BrowserInfo {
-  const userAgent = readUserAgent(options);
-  const version =
-    userAgent === null
-      ? ''
-      : (CHROME_VERSION_PATTERN.exec(userAgent)?.[1] ?? '');
-
-  return {
-    name: 'chrome',
-    version,
-    engine: 'chromium',
-    manifestVersion: 3,
-  };
-}
-
-export const browserInfo: BrowserInfo = {
-  get name() {
-    return readChromeInfo().name;
-  },
-  get version() {
-    return readChromeInfo().version;
-  },
-  get engine() {
-    return readChromeInfo().engine;
-  },
-  get manifestVersion() {
-    return readChromeInfo().manifestVersion;
-  },
-};
-
-export function getBrowserInfo(
-  options: SlimBrowserInfoOptions = {},
-): BrowserInfo {
-  return readChromeInfo(options);
-}
 
 export const runtime = /*#__PURE__*/ createRuntimeApi(adapter);
 export const storage = /*#__PURE__*/ createStorageApi(adapter);
@@ -163,6 +108,14 @@ export const browser = {
 
 export type Browser = typeof browser;
 
+export const browserInfo: BrowserInfo = createFixedBrowserInfo('opera');
+
+export function getBrowserInfo(
+  options: Omit<BrowserInfoOptions, 'target'> = {},
+): BrowserInfo {
+  return getFixedBrowserInfo('opera', options);
+}
+
 export function supports(
   api: string | CapabilityQuery,
   _options: unknown = {},
@@ -170,7 +123,9 @@ export function supports(
   return supportsWith(provider, api);
 }
 
-export function getAvailability(api: string | CapabilityQuery): ApiAvailability {
+export function getAvailability(
+  api: string | CapabilityQuery,
+): ApiAvailability {
   return availabilityWith(provider, api);
 }
 
@@ -178,8 +133,7 @@ export function isBrowserSupported(): boolean {
   return isSupportedWith(provider);
 }
 
-export const defineExtensionMessaging =
-  /*#__PURE__*/ createMessagingFactory(runtime);
+export const defineExtensionMessaging = /*#__PURE__*/ createMessagingFactory(runtime);
 export const defineProxyService = /*#__PURE__*/ createProxyServices(
   defineExtensionMessaging,
 );
@@ -187,3 +141,6 @@ export const injectScript = /*#__PURE__*/ createInjectScript({
   scripting,
   tabs,
 });
+
+export * from './shared-exports.ts';
+export type * from '../types/index.ts';

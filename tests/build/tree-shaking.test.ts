@@ -17,10 +17,11 @@ const ALL_ADAPTERS = [
 
 type Target =
   | 'chrome'
-  | 'chrome-slim'
   | 'chromium'
   | 'edge'
   | 'firefox'
+  | 'opera'
+  | 'naver'
   | 'runtime';
 
 function aliasFor(target: Target): Record<string, string> {
@@ -154,39 +155,6 @@ describe('build-time browser selection', () => {
     expect(has(result, 'browser/resolve.js')).toBe(false);
   });
 
-  it('uses the slim Chrome entry without detection or MV2 action code', async () => {
-    const environment = installChrome();
-
-    try {
-      const result = await bundle('slim', 'chrome-slim');
-      const output = text(result);
-
-      expect(has(result, 'adapters/chrome/index.js')).toBe(true);
-      expect(has(result, 'adapters/chromium/index.js')).toBe(true);
-      expect(has(result, 'api/action/mv3.js')).toBe(true);
-      expect(has(result, 'api/action/index.js')).toBe(false);
-      expect(has(result, 'browser/detect.js')).toBe(false);
-      expect(has(result, 'browser/info-core.js')).toBe(false);
-      expect(has(result, 'browser/info.js')).toBe(false);
-      expect(has(result, 'browser/resolve.js')).toBe(false);
-      expect(has(result, 'build/target.js')).toBe(false);
-      expect(has(result, 'adapters/firefox/index.js')).toBe(false);
-      expect(has(result, 'adapters/edge/index.js')).toBe(false);
-      expect(output).not.toContain('ACTION_AREAS');
-      expect(output).not.toContain('browserAction');
-      expect(output).not.toContain('pageAction');
-      expect(output).not.toContain('isManifestVersion');
-
-      const module = await execute(result);
-      const run = module.run as () => Promise<number>;
-
-      await expect(run()).resolves.toBe(11);
-      expect(environment.listeners).toHaveLength(0);
-    } finally {
-      removeChrome();
-    }
-  });
-
   it('keeps only Firefox implementations for Firefox', async () => {
     const result = await bundle('tabs', 'firefox');
 
@@ -204,6 +172,19 @@ describe('build-time browser selection', () => {
     expect(has(result, 'adapters/chromium/index.js')).toBe(true);
     expect(has(result, 'adapters/chrome/index.js')).toBe(false);
     expect(has(result, 'adapters/firefox/index.js')).toBe(false);
+  });
+
+  it('reuses Chromium for Opera and Naver without pulling other adapters', async () => {
+    const opera = await bundle('tabs', 'opera');
+    const naver = await bundle('tabs', 'naver');
+
+    for (const result of [opera, naver]) {
+      expect(has(result, 'adapters/chromium/index.js')).toBe(true);
+      expect(has(result, 'adapters/chrome/index.js')).toBe(false);
+      expect(has(result, 'adapters/edge/index.js')).toBe(false);
+      expect(has(result, 'adapters/firefox/index.js')).toBe(false);
+      expect(has(result, 'browser/resolve.js')).toBe(false);
+    }
   });
 });
 
@@ -281,6 +262,18 @@ describe('API-level tree shaking', () => {
     expect(has(result, 'browser/info.js')).toBe(false);
     expect(has(result, 'build/target.js')).toBe(false);
     expect(text(result)).not.toContain('BROWSER_TARGETS');
+  });
+
+  it('keeps Opera and Naver bundles smaller than runtime resolution', async () => {
+    const opera = await bundle('tabs', 'opera');
+    const naver = await bundle('tabs', 'naver');
+    const runtime = await bundle('tabs', 'runtime');
+    const runtimeSize = text(runtime).length;
+
+    for (const result of [opera, naver]) {
+      expect(text(result).length).toBeLessThan(runtimeSize);
+      expect(text(result).length).toBeLessThan(80_000);
+    }
   });
 });
 

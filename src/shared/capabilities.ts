@@ -1,8 +1,10 @@
 export const BROWSER_TARGETS = [
   'chrome',
   'chromium',
-  'firefox',
   'edge',
+  'firefox',
+  'opera',
+  'naver',
 ] as const;
 
 export type BrowserTarget = (typeof BROWSER_TARGETS)[number];

@@ -71,6 +71,20 @@ function createResolvedAdapter(
       });
     case 'edge':
       return createEdgeAdapter({ api, manifestVersion, callbackBased });
+    case 'opera':
+      return createChromiumAdapter({
+        target: 'opera',
+        api,
+        manifestVersion,
+        callbackBased,
+      });
+    case 'naver':
+      return createChromiumAdapter({
+        target: 'naver',
+        api,
+        manifestVersion,
+        callbackBased,
+      });
     case 'firefox':
       return createFirefoxAdapter({ api, manifestVersion });
     default:

@@ -14,6 +14,10 @@ const CHROMIUM_UA =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chromium/120.0.0.0 Safari/537.36';
 const FIREFOX_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0';
+const OPERA_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 OPR/106.0.0.0';
+const NAVER_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Whale/3.25.231.21';
 
 const chromeScope = { chrome: { runtime: { id: 'ext-id' } } };
 const firefoxScope = { browser: { runtime: { id: 'ext-id' } } };
@@ -54,6 +58,16 @@ describe('detectBrowser', () => {
 
     expect(result.name).toBe('chromium');
     expect(result.engine).toBe('chromium');
+  });
+
+  it('detects Opera and Naver before generic Chrome detection', () => {
+    const opera = detectBrowser({ scope: chromeScope, userAgent: OPERA_UA });
+    const naver = detectBrowser({ scope: chromeScope, userAgent: NAVER_UA });
+
+    expect(opera.name).toBe('opera');
+    expect(opera.engine).toBe('chromium');
+    expect(naver.name).toBe('naver');
+    expect(naver.engine).toBe('chromium');
   });
 
   it('defaults to Chromium when the user agent is unavailable', () => {
@@ -104,6 +118,8 @@ describe('detectBrowserVersion', () => {
     expect(detectBrowserVersion('edge', EDGE_UA)).toBe('120.0.0.0');
     expect(detectBrowserVersion('chromium', CHROMIUM_UA)).toBe('120.0.0.0');
     expect(detectBrowserVersion('firefox', FIREFOX_UA)).toBe('121.0');
+    expect(detectBrowserVersion('opera', OPERA_UA)).toBe('106.0.0.0');
+    expect(detectBrowserVersion('naver', NAVER_UA)).toBe('3.25.231.21');
   });
 
   it('returns an empty version when it cannot be parsed', () => {

@@ -18,23 +18,30 @@ interface TsConfig {
   };
 }
 
-describe('chrome-slim package configuration', () => {
-  it('exports the chrome-slim subpath', () => {
+describe('browser package configuration', () => {
+  it('exports the opera and naver subpaths', () => {
     const packageJson = JSON.parse(
       readFileSync(packagePath, 'utf8'),
     ) as PackageJson;
 
-    expect(packageJson.exports['./chrome-slim']).toEqual({
-      types: './dist/entries/chrome-slim.d.ts',
-      import: './dist/entries/chrome-slim.js',
+    expect(packageJson.exports['./opera']).toEqual({
+      types: './dist/entries/opera.d.ts',
+      import: './dist/entries/opera.js',
+    });
+    expect(packageJson.exports['./naver']).toEqual({
+      types: './dist/entries/naver.d.ts',
+      import: './dist/entries/naver.js',
     });
   });
 
-  it('maps the chrome-slim subpath in TypeScript paths', () => {
+  it('maps the opera and naver subpaths in TypeScript paths', () => {
     const tsconfig = JSON.parse(readFileSync(tsconfigPath, 'utf8')) as TsConfig;
 
-    expect(tsconfig.compilerOptions.paths?.['@addonova/browser/chrome-slim']).toEqual(
-      ['./src/entries/chrome-slim.ts'],
+    expect(tsconfig.compilerOptions.paths?.['@addonova/browser/opera']).toEqual(
+      ['./src/entries/opera.ts'],
+    );
+    expect(tsconfig.compilerOptions.paths?.['@addonova/browser/naver']).toEqual(
+      ['./src/entries/naver.ts'],
     );
   });
 });

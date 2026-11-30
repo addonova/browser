@@ -23,6 +23,8 @@ const VERSION_PATTERNS: Readonly<Record<BrowserTarget, RegExp>> = {
   chromium: /Chromium\/([\d.]+)/,
   edge: /Edg(?:e|A|iOS)?\/([\d.]+)/,
   firefox: /(?:Firefox|FxiOS)\/([\d.]+)/,
+  opera: /OPR\/([\d.]+)/,
+  naver: /Whale\/([\d.]+)/,
 };
 
 export function detectBrowser(
@@ -109,6 +111,14 @@ function detectChromiumName(userAgent: string | null): BrowserTarget {
   if (userAgent !== null) {
     if (/Edg(?:e|A|iOS)?\//.test(userAgent)) {
       return 'edge';
+    }
+
+    if (/OPR\//.test(userAgent)) {
+      return 'opera';
+    }
+
+    if (/Whale\//.test(userAgent)) {
+      return 'naver';
     }
 
     if (/Chromium\//.test(userAgent)) {

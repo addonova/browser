@@ -36,6 +36,24 @@ describe('resolveAdapter', () => {
     expect(adapter?.namespace('runtime')).toBe(chromeScope.chrome.runtime);
   });
 
+  it('resolves Chromium-family adapters for Opera and Naver', () => {
+    const opera = resolveAdapter({
+      scope: chromeScope,
+      userAgent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 OPR/106.0.0.0',
+    });
+    const naver = resolveAdapter({
+      scope: chromeScope,
+      userAgent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Whale/3.25.231.21',
+    });
+
+    expect(opera?.target).toBe('opera');
+    expect(naver?.target).toBe('naver');
+    expect(opera?.engine).toBe('chromium');
+    expect(naver?.engine).toBe('chromium');
+  });
+
   it('does not invent an adapter without an extension runtime', () => {
     expect(resolveAdapter({ scope: {} })).toBeNull();
     expect(resolveAdapter({ scope: {}, target: 'chrome' })).toBeNull();

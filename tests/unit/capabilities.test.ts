@@ -10,12 +10,21 @@ import {
 
 describe('browser targets', () => {
   it('lists the supported targets', () => {
-    expect(BROWSER_TARGETS).toEqual(['chrome', 'chromium', 'firefox', 'edge']);
+    expect(BROWSER_TARGETS).toEqual([
+      'chrome',
+      'chromium',
+      'edge',
+      'firefox',
+      'opera',
+      'naver',
+    ]);
   });
 
   it('validates browser target values', () => {
     expect(isBrowserTarget('chrome')).toBe(true);
     expect(isBrowserTarget('firefox')).toBe(true);
+    expect(isBrowserTarget('opera')).toBe(true);
+    expect(isBrowserTarget('naver')).toBe(true);
     expect(isBrowserTarget('safari')).toBe(false);
     expect(isBrowserTarget(3)).toBe(false);
   });

@@ -39,6 +39,8 @@ Playwright context. The setup, fixtures, and common pitfalls are documented in
 | Chromium | Use the root entry or `@addonova/browser/chromium` | MV3 service worker | Documented, not run here |
 | Edge | `@addonova/browser/edge` | MV3 service worker | Documented, not run here |
 | Firefox | `@addonova/browser/firefox` | MV3 event page | Documented, not run here |
+| Opera | `@addonova/browser/opera` | MV3 service worker | Documented, not run here |
+| Naver Whale | `@addonova/browser/naver` | MV3 service worker | Documented, not run here |
 | Firefox MV2 | `@addonova/browser/firefox` | MV2 background script | Documented, not run here |
 
 ## Smoke-test procedure
@@ -60,7 +62,9 @@ For each applicable artifact:
 
 ## Expected differences
 
-- Chrome, Chromium, and Edge targets use MV3 service workers.
+- Chrome, Chromium, Edge, Opera, and Naver targets use MV3 service workers.
+- Opera and Naver are MV3-only build targets; no runtime MV2 smoke test is
+  defined for them.
 - Firefox MV3 uses `background.scripts` and an event page.
 - Firefox MV2 uses `background.scripts`, `browser_action`, and
   `browser_specific_settings`.

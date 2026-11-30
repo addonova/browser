@@ -6,6 +6,7 @@ import type {
   AlarmsApi,
   BookmarksApi,
   Browser,
+  BrowserTarget,
   CommandsApi,
   ContextMenusApi,
   CookiesApi,
@@ -39,6 +40,13 @@ declare const runtimeApi: RuntimeApi;
 
 type ManifestResult = ReturnType<
   typeof runtimeApi.getManifest<Manifest>
+>;
+
+type PublicTargetSurface = Expect<
+  Equal<
+    BrowserTarget,
+    'chrome' | 'chromium' | 'edge' | 'firefox' | 'opera' | 'naver'
+  >
 >;
 
 type CoreSurface = [
@@ -132,4 +140,10 @@ it('exposes the typed core API surface', () => {
   ];
 
   expect(surface.every(Boolean)).toBe(true);
+});
+
+it('keeps the public target type exact', () => {
+  const assertion: PublicTargetSurface = true;
+
+  expect(assertion).toBe(true);
 });

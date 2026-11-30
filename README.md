@@ -21,7 +21,8 @@ normalizes the differences that can be normalized safely:
 - unchanged native events with `addListener`, `removeListener`, and
   `hasListener`;
 - typed errors for missing APIs, missing permissions, and native failures;
-- support for `chrome`, `chromium`, `edge`, and `firefox` targets;
+- support for `chrome`, `chromium`, `edge`, `firefox`, `opera`, and `naver`
+  targets;
 - browser-specific entry points for build-time code elimination.
 
 The package does not generate manifests, inject content scripts, grant
@@ -50,6 +51,10 @@ Package entries:
 | `@addonova/browser/chromium` | Fixed Chromium target. |
 | `@addonova/browser/edge` | Fixed Edge target. |
 | `@addonova/browser/firefox` | Fixed Firefox target. |
+| `@addonova/browser/opera` | Fixed Opera target; full Chromium-family entry. |
+| `@addonova/browser/naver` | Fixed Naver Whale target; full Chromium-family entry. |
+
+The six fixed entries are the public targets, in the order shown above.
 
 ## Quick start
 
@@ -334,10 +339,11 @@ The verified matrix is in
 [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md). The short
 version:
 
-- Chrome, Chromium, and Edge share one Chromium adapter. Current stable
-  releases target Manifest V3; legacy MV2 is outside current support scope.
-- Edge legacy MV2 is still in Microsoft's deprecation transition and is
-  conditional.
+- Chrome, Chromium, Edge, Opera, and Naver are current Chromium-family targets
+  and share one Chromium adapter. Chrome and Chromium legacy MV2 are outside
+  current support scope; Edge legacy MV2 is conditional.
+- Opera and Naver Whale are MV3-only at the Addonova build level. The package
+  does not define runtime MV2 support for them.
 - Firefox supports both MV2 and MV3. Firefox MV3 uses `background.scripts`
   event pages, not a service worker.
 - Firefox 102+ exposes `scripting` in MV2; Chromium MV2 does not.
@@ -469,7 +475,7 @@ export async function sendHello(): Promise<void> {
 ```ts
 import { browserInfo, getBrowserInfo } from '@addonova/browser';
 
-console.log(browserInfo.name); // 'chrome' | 'chromium' | 'edge' | 'firefox' | 'unknown'
+console.log(browserInfo.name); // 'chrome' | 'chromium' | 'edge' | 'firefox' | 'opera' | 'naver' | 'unknown'
 console.log(browserInfo.engine); // 'chromium' | 'gecko' | 'unknown'
 
 const info = getBrowserInfo();
@@ -477,8 +483,10 @@ console.log(info);
 ```
 
 Detection is feature-first: it checks the extension runtime and API shape before
-parsing the user agent. Outside an extension, the package returns an unknown
-environment instead of throwing at import time.
+parsing the user agent. Chromium-family detection checks Edge, Opera (`OPR/`),
+and Naver Whale (`Whale/`) before the generic Chrome branch. Outside an
+extension, the package returns an unknown environment instead of throwing at
+import time.
 
 When imported from a fixed subpath such as `@addonova/browser/chrome`,
 `getBrowserInfo()` reports that entry's target and does not consult the
@@ -514,11 +522,10 @@ known at build time:
 import { tabs } from '@addonova/browser/chrome';
 ```
 
-Chrome, Chromium, and Edge share the Chromium adapter implementation. Firefox
-uses a separate Gecko adapter with native Promises. The `chrome-slim` subpath is
-a Chrome MV3-only variant that skips cross-browser detection and MV2 action
-lookup. All entries expose the same public surface. Application code should
-normally import the root; the build integration chooses the subpath.
+Chrome, Chromium, Edge, Opera, and Naver share the Chromium adapter
+implementation. Firefox uses a separate Gecko adapter with native Promises.
+All public entries expose the same surface. Application code should normally
+import the root; the build integration chooses the subpath.
 
 ## Browser-specific tree shaking
 
@@ -543,21 +550,21 @@ resolve: {
 
 The repository verifies real generated bundles with Guchho in
 `tests/build/tree-shaking.test.ts`. A Chrome build retains Chrome plus shared
-Chromium code, a Firefox build retains Firefox code, and an Edge build retains
-Edge plus shared Chromium code. Importing only `tabs` removes unrelated API
-modules. Dynamic access through the `browser` object intentionally retains every
-API. See [`docs/build-integration.md`](docs/build-integration.md).
+Chromium code, a Chromium build retains shared Chromium code, an Edge build
+retains Edge plus shared Chromium code, a Firefox build retains Firefox code, and
+Opera and Naver builds retain the shared Chromium code without the Chrome, Edge,
+or Firefox adapters. Importing only `tabs` removes unrelated API modules.
+Dynamic access through the `browser` object intentionally retains every API. See
+[`docs/build-integration.md`](docs/build-integration.md).
 
 Fixed subpaths also avoid runtime compile-target validation. A bundle that only
 imports `getBrowserInfo()` from `@addonova/browser/chrome` does not retain
-`BROWSER_TARGETS` or the `build/target` fallback logic. `@addonova/browser/chrome-slim`
-additionally drops `browser/detect`, `browser/info-core`, and MV2 `ACTION_AREAS`
-code while preserving the same public API.
+`BROWSER_TARGETS` or the `build/target` fallback logic.
 
 ## Build-time API selection
 
 The optional compile-time definition `__ADDONOVA_BROWSER__` accepts `'chrome'`,
-`'chromium'`, `'firefox'`, `'edge'`, or `'auto'`:
+`'chromium'`, `'edge'`, `'firefox'`, `'opera'`, `'naver'`, or `'auto'`:
 
 ```js
 define: {
@@ -579,7 +586,7 @@ The default root import resolves the adapter on first use and memoizes it:
 
 1. Read the build-time target, if present.
 2. Detect the extension runtime and browser API shape.
-3. Select Chrome, Chromium, Edge, or Firefox.
+3. Select Chrome, Chromium, Edge, Firefox, Opera, or Naver.
 4. Fall back to an unknown environment that reports explicit unsupported errors.
 
 Runtime resolution always remains available. It does not require Addonova Build,
@@ -618,7 +625,9 @@ For Firefox MV3, use an event page instead of a service worker:
 
 Manifest V2 for Firefox uses `browser_action` or `page_action`, host
 permissions inside `permissions`, and background scripts or a background page.
-Chromium legacy MV2 is outside current support scope; Edge MV2 is conditional.
+Chrome and Chromium legacy MV2 are outside current support scope; Edge MV2 is
+conditional. Opera and Naver are MV3-only build targets with no package-defined
+MV2 support.
 See the [compatibility matrix](docs/compatibility-matrix.md) for background
 shapes, `webRequestBlocking`, `scripting`, and host-permission differences.
 

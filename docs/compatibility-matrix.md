@@ -1,6 +1,7 @@
 # Compatibility Matrix
 
-Status: Phase 6 verified baseline for `@addonova/browser` `0.1.0`.
+Status: Phase 6 verified baseline plus current Unreleased Opera and Naver
+additions for `@addonova/browser`.
 
 Verification date: 2026-11-09.
 
@@ -29,88 +30,96 @@ removed the remaining MV2 extensions from the Chrome Web Store on 2026-08-31.
 Older browser versions may still run some MV2 code, but that combination is
 not tested or supported. Edge MV2 is still in a deprecation transition as of
 the verification date, so the Edge legacy MV2 column is `Cond`, not removed.
-Firefox continues to support MV2 and MV3.
+Firefox continues to support MV2 and MV3. Opera and Naver Whale are
+Chromium-family targets and MV3-only at the Addonova build level, so their
+legacy MV2 columns are `N/A` and no runtime MV2 support is defined for them.
 
 ## MV3 matrix
 
-| Library surface | Chrome MV3 | Chromium MV3 | Edge MV3 | Firefox MV3 |
-| --- | --- | --- | --- | --- |
-| `runtime.id`, `getManifest`, `getURL`, `sendMessage`, `connect` | Yes | Yes | Yes | Yes |
-| `runtime.onMessage`, `onInstalled`, `onStartup` | Yes | Yes | Yes | Yes |
-| `runtime.onSuspend` | Yes | Yes | Yes | Yes (Firefox 100+; fires with event pages from 106) |
-| `storage.local`, `storage.sync`, area `get`/`set`/`remove`/`clear` | Yes | Yes | Yes | Yes |
-| `storage.session`, area `get`/`set`/`remove`/`clear` | Cond (Chrome 102+) | Cond | Cond | Cond (Firefox 115+) |
-| `storage.managed` `get` | Cond (policy-provisioned) | Cond | Cond | Cond (policy-provisioned; no schema enforcement) |
-| `storage.managed` `set`/`remove`/`clear` | Cond (read-only; writes fail) | Cond | Cond | Cond (read-only; writes fail) |
-| `storage.*.getBytesInUse` | Yes | Yes | Yes | Cond (area/version-dependent) |
-| `storage.onChanged` | Yes | Yes | Yes | Yes |
-| `tabs.query`, `get`, `create`, `update`, `remove`, `reload`, `sendMessage` | Yes | Yes | Yes | Yes |
-| `tabs.onCreated`, `onUpdated`, `onRemoved`, `onActivated` | Yes | Yes | Yes | Yes |
-| `tabs.executeScript`, `tabs.insertCSS`, `tabs.removeCSS` | Omitted | Omitted | Omitted | Omitted |
-| `windows.getCurrent`, `create`, `update`, `remove`, `getAll` | Yes | Yes | Yes | Yes |
-| `action.setBadgeText`, `setBadgeBackgroundColor`, `setTitle`, `setIcon`, `onClicked` | Yes | Yes | Yes | Yes (Firefox 109+) |
-| `action.openPopup` | Cond (Chrome 127+) | Cond | Cond | Cond (109+; user gesture before 149) |
-| `alarms.create`, `get`, `getAll`, `clear`, `clearAll`, `onAlarm` | Yes | Yes | Yes | Yes |
-| `commands.getAll`, `onCommand` | Yes | Yes | Yes | Yes |
-| `contextMenus.create`, `update`, `remove`, `removeAll`, `onClicked` | Yes | Yes | Yes | Yes |
-| `notifications.create`, `clear`, `getAll`, `onClicked`, `onClosed` | Yes | Yes | Yes | Yes |
-| `notifications.update` | Yes | Yes | Yes | No |
-| `notifications.onButtonClicked` | Yes | Yes | Yes | No |
-| `permissions.contains`, `getAll`, `remove`, `onAdded`, `onRemoved` | Yes | Yes | Yes | Yes |
-| `permissions.request` | Cond (user gesture) | Cond | Cond | Cond (user gesture) |
-| `scripting.executeScript`, `insertCSS`, `removeCSS` | Yes | Yes | Yes | Yes |
-| `bookmarks.getTree`, `search`, `get`, `create`, `update`, `remove`, `removeTree` | Yes | Yes | Yes | Yes |
-| `bookmarks.onCreated`, `onRemoved`, `onChanged`, `onMoved` | Yes | Yes | Yes | Yes |
-| `cookies.get`, `getAll`, `set`, `remove`, `onChanged` | Yes | Yes | Yes | Yes |
-| `downloads.download`, `cancel`, `search`, `onChanged` | Yes | Yes | Yes | Yes |
-| `sessions.getRecentlyClosed`, `restore`, `onChanged` | Yes | Yes | Yes | Yes |
-| `webNavigation` event passthrough | Yes | Yes | Yes | Yes |
-| `webRequest` event passthrough | Cond (observational; no blocking) | Cond | Cond | Yes (blocking native support is not surfaced) |
-| `webRequest` blocking helpers | Omitted | Omitted | Omitted | Omitted |
-| `i18n.getMessage`, `getUILanguage`, `detectLanguage` | Yes | Yes | Yes | Yes |
+| Library surface | Chrome MV3 | Chromium MV3 | Edge MV3 | Firefox MV3 | Opera MV3 | Naver MV3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `runtime.id`, `getManifest`, `getURL`, `sendMessage`, `connect` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `runtime.onMessage`, `onInstalled`, `onStartup` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `runtime.onSuspend` | Yes | Yes | Yes | Yes (Firefox 100+; fires with event pages from 106) | Yes | Yes |
+| `storage.local`, `storage.sync`, area `get`/`set`/`remove`/`clear` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `storage.session`, area `get`/`set`/`remove`/`clear` | Cond (Chrome 102+) | Cond | Cond | Cond (Firefox 115+) | Cond | Cond |
+| `storage.managed` `get` | Cond (policy-provisioned) | Cond | Cond | Cond (policy-provisioned; no schema enforcement) | Cond | Cond |
+| `storage.managed` `set`/`remove`/`clear` | Cond (read-only; writes fail) | Cond | Cond | Cond (read-only; writes fail) | Cond | Cond |
+| `storage.*.getBytesInUse` | Yes | Yes | Yes | Cond (area/version-dependent) | Yes | Yes |
+| `storage.onChanged` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `tabs.query`, `get`, `create`, `update`, `remove`, `reload`, `sendMessage` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `tabs.onCreated`, `onUpdated`, `onRemoved`, `onActivated` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `tabs.executeScript`, `tabs.insertCSS`, `tabs.removeCSS` | Omitted | Omitted | Omitted | Omitted | Omitted | Omitted |
+| `windows.getCurrent`, `create`, `update`, `remove`, `getAll` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `action.setBadgeText`, `setBadgeBackgroundColor`, `setTitle`, `setIcon`, `onClicked` | Yes | Yes | Yes | Yes (Firefox 109+) | Yes | Yes |
+| `action.openPopup` | Cond (Chrome 127+) | Cond | Cond | Cond (109+; user gesture before 149) | Cond | Cond |
+| `alarms.create`, `get`, `getAll`, `clear`, `clearAll`, `onAlarm` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `commands.getAll`, `onCommand` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `contextMenus.create`, `update`, `remove`, `removeAll`, `onClicked` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `notifications.create`, `clear`, `getAll`, `onClicked`, `onClosed` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `notifications.update` | Yes | Yes | Yes | No | Yes | Yes |
+| `notifications.onButtonClicked` | Yes | Yes | Yes | No | Yes | Yes |
+| `permissions.contains`, `getAll`, `remove`, `onAdded`, `onRemoved` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `permissions.request` | Cond (user gesture) | Cond | Cond | Cond (user gesture) | Cond | Cond |
+| `scripting.executeScript`, `insertCSS`, `removeCSS` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `bookmarks.getTree`, `search`, `get`, `create`, `update`, `remove`, `removeTree` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `bookmarks.onCreated`, `onRemoved`, `onChanged`, `onMoved` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `cookies.get`, `getAll`, `set`, `remove`, `onChanged` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `downloads.download`, `cancel`, `search`, `onChanged` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `sessions.getRecentlyClosed`, `restore`, `onChanged` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `webNavigation` event passthrough | Yes | Yes | Yes | Yes | Yes | Yes |
+| `webRequest` event passthrough | Cond (observational; no blocking) | Cond | Cond | Yes (blocking native support is not surfaced) | Cond | Cond |
+| `webRequest` blocking helpers | Omitted | Omitted | Omitted | Omitted | Omitted | Omitted |
+| `i18n.getMessage`, `getUILanguage`, `detectLanguage` | Yes | Yes | Yes | Yes | Yes | Yes |
+
+Opera and Naver use the generic Chromium-family columns; Chrome-specific
+version notes are not asserted for those targets.
 
 ## Legacy MV2 matrix
 
-| Library surface | Chrome legacy MV2 | Chromium legacy MV2 | Edge legacy MV2 | Firefox MV2 |
-| --- | --- | --- | --- | --- |
-| `runtime` methods/events | N/A | N/A | Cond | Yes |
-| `runtime.onSuspend` | N/A | N/A | Cond | Yes (100+; event pages from 106) |
-| `storage` areas and `onChanged` | N/A | N/A | Cond | Yes |
-| `storage.session` | N/A | N/A | Cond | Cond (Firefox 115+) |
-| `storage.*.getBytesInUse` | N/A | N/A | Cond | Cond (area/version-dependent) |
-| `tabs` methods/events | N/A | N/A | Cond | Yes |
-| `tabs.executeScript`, `insertCSS`, `removeCSS` | N/A | N/A | Cond (native, but omitted) | Cond (native, but omitted) |
-| `windows` methods | N/A | N/A | Cond | Yes |
-| `action` methods/`onClicked` | N/A | N/A | Cond (via `browserAction`/`pageAction`) | Yes (via `browserAction`/`pageAction`) |
-| `action.openPopup` | N/A | N/A | Cond | Cond (57+; user gesture before 149) |
-| `alarms`, `commands`, `contextMenus` | N/A | N/A | Cond | Yes |
-| `notifications` core methods/events | N/A | N/A | Cond | Yes |
-| `notifications.update`, `onButtonClicked` | N/A | N/A | Cond | No |
-| `permissions` methods/events | N/A | N/A | Cond | Yes |
-| `permissions.request` | N/A | N/A | Cond | Cond (user gesture) |
-| `scripting.executeScript`, `insertCSS`, `removeCSS` | N/A | N/A | No | Cond (Firefox 102+) |
-| `bookmarks`, `cookies`, `downloads`, `sessions`, `webNavigation` | N/A | N/A | Cond | Yes |
-| `webRequest` event passthrough | N/A | N/A | Cond | Yes |
-| `webRequest` blocking helpers | N/A | N/A | Cond (native, but omitted) | Cond (native, but omitted) |
-| `i18n` | N/A | N/A | Cond | Yes |
+| Library surface | Chrome legacy MV2 | Chromium legacy MV2 | Edge legacy MV2 | Firefox MV2 | Opera legacy MV2 (not a build target) | Naver legacy MV2 (not a build target) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `runtime` methods/events | N/A | N/A | Cond | Yes | N/A | N/A |
+| `runtime.onSuspend` | N/A | N/A | Cond | Yes (100+; event pages from 106) | N/A | N/A |
+| `storage` areas and `onChanged` | N/A | N/A | Cond | Yes | N/A | N/A |
+| `storage.session` | N/A | N/A | Cond | Cond (Firefox 115+) | N/A | N/A |
+| `storage.*.getBytesInUse` | N/A | N/A | Cond | Cond (area/version-dependent) | N/A | N/A |
+| `tabs` methods/events | N/A | N/A | Cond | Yes | N/A | N/A |
+| `tabs.executeScript`, `insertCSS`, `removeCSS` | N/A | N/A | Cond (native, but omitted) | Cond (native, but omitted) | N/A | N/A |
+| `windows` methods | N/A | N/A | Cond | Yes | N/A | N/A |
+| `action` methods/`onClicked` | N/A | N/A | Cond (via `browserAction`/`pageAction`) | Yes (via `browserAction`/`pageAction`) | N/A | N/A |
+| `action.openPopup` | N/A | N/A | Cond | Cond (57+; user gesture before 149) | N/A | N/A |
+| `alarms`, `commands`, `contextMenus` | N/A | N/A | Cond | Yes | N/A | N/A |
+| `notifications` core methods/events | N/A | N/A | Cond | Yes | N/A | N/A |
+| `notifications.update`, `onButtonClicked` | N/A | N/A | Cond | No | N/A | N/A |
+| `permissions` methods/events | N/A | N/A | Cond | Yes | N/A | N/A |
+| `permissions.request` | N/A | N/A | Cond | Cond (user gesture) | N/A | N/A |
+| `scripting.executeScript`, `insertCSS`, `removeCSS` | N/A | N/A | No | Cond (Firefox 102+) | N/A | N/A |
+| `bookmarks`, `cookies`, `downloads`, `sessions`, `webNavigation` | N/A | N/A | Cond | Yes | N/A | N/A |
+| `webRequest` event passthrough | N/A | N/A | Cond | Yes | N/A | N/A |
+| `webRequest` blocking helpers | N/A | N/A | Cond (native, but omitted) | Cond (native, but omitted) | N/A | N/A |
+| `i18n` | N/A | N/A | Cond | Yes | N/A | N/A |
 
 ## Module notes
 
 ### Runtime
 
+- Runtime detection checks Edge, Opera (`OPR/`), and Naver Whale (`Whale/`)
+  before the generic Chrome branch; each resolves to the Chromium adapter.
 - `runtime.onSuspend` exists in Chromium and Firefox. In Firefox it was added in
   Firefox 100 but does not fire until Firefox 106, when event pages are
   available. It is not a portable shutdown hook; do not rely on it for critical
   persistence.
 - Firefox `getManifest()` may return `null` for missing values and may omit
   unsupported keys. Treat the manifest as browser-shaped structural data.
-- Callback-based Chromium methods are wrapped in Promises. Firefox methods stay
-  native-Promise based.
+- Callback-based Chromium-family methods, including Opera and Naver, are
+  wrapped in Promises. Firefox methods stay native-Promise based.
 
 ### Storage
 
 - `storage.session` is documented for Chrome MV3 (Chrome 102+) and is available
-  in Firefox 115+. It is not a general Chromium MV2 facility.
+  in Firefox 115+. Other Chromium-family MV3 targets expose it conditionally
+  through the Chromium adapter. It is not a general Chromium MV2 facility.
 - `storage.managed` is read-only in practice. The library exposes the same
   `StorageArea` shape, but native writes are rejected.
 - Firefox `getBytesInUse()` support is area/version-dependent: `sync` from 78,
@@ -127,9 +136,10 @@ Firefox continues to support MV2 and MV3.
   `null`.
 - Firefox MV3 `action` is available from Firefox 109. Firefox MV2 uses
   `browserAction`/`pageAction`.
-- `openPopup()` is version-gated in Chromium (Chrome 127+) and requires a user
-  gesture in Firefox before Firefox 149. The library does not synthesize a
-  popup when `openPopup` is missing.
+- `openPopup()` is version-gated in Chrome (Chrome 127+) and conditional in the
+  other Chromium-family targets; it requires a user gesture in Firefox before
+  Firefox 149. The library does not synthesize a popup when `openPopup` is
+  missing.
 
 ### Notifications
 
@@ -143,9 +153,11 @@ Firefox continues to support MV2 and MV3.
 ### Scripting and tabs
 
 - `scripting.executeScript`, `insertCSS`, and `removeCSS` are exposed through
-  the native `scripting` namespace. Chromium MV3 and Firefox MV3 support it.
+  the native `scripting` namespace. Chromium-family MV3 targets (Chrome,
+  Chromium, Edge, Opera, and Naver) and Firefox MV3 support it.
 - Firefox 102+ also exposes `browser.scripting` in MV2, so this module can work
-  in Firefox MV2. Chrome/Edge/Chromium MV2 do not have `scripting`.
+  in Firefox MV2. Chrome, Chromium, and Edge MV2 do not have `scripting`;
+  Opera and Naver have no MV2 build target.
 - `tabs.executeScript`, `tabs.insertCSS`, and `tabs.removeCSS` are intentionally
   not exposed or emulated. There is no automatic `tabs.executeScript` fallback.
   MV2 callers must use the native `scripting` API where available, or raw
@@ -160,8 +172,8 @@ Firefox continues to support MV2 and MV3.
   `onErrorOccurred`.
 - Blocking APIs (`handlerBehaviorChanged`, `filterResponseData`,
   `getSecurityInfo`) and blocking return values are intentionally omitted.
-- Chromium MV3 `webRequest` is observational; `webRequestBlocking` is not
-  available to most extensions. Firefox MV3 supports blocking natively, but
+- Chromium-family MV3 `webRequest` is observational; `webRequestBlocking` is
+  not available to most extensions. Firefox MV3 supports blocking natively, but
   this package does not surface it. Use `declarativeNetRequest` on Chromium
   when blocking is required.
 
@@ -197,17 +209,17 @@ supported targets expect.
 
 ### MV3
 
-- Chrome, Chromium, and Edge background: `background.service_worker`.
+- Chrome, Chromium, Edge, Opera, and Naver background: `background.service_worker`.
 - Firefox MV3 background: `background.scripts` (event pages). Firefox does not
   support `background.service_worker`.
-- Action key: `action` for Chrome, Chromium, Edge, and Firefox MV3.
+- Action key: `action` for Chrome, Chromium, Edge, Firefox, Opera, and Naver MV3.
 - Host access: `host_permissions` for required hosts,
   `optional_host_permissions` for runtime-requested hosts, and `activeTab` for
   user-initiated temporary access.
 - Register event listeners at the top level of the service worker or event
   page. Do not register them after asynchronous initialization.
-- Firefox MV3 can use `browser_specific_settings.gecko`; Chromium targets may
-  use `minimum_chrome_version`.
+- Firefox MV3 can use `browser_specific_settings.gecko`; Chrome and Chromium
+  may use `minimum_chrome_version`.
 
 ### MV2
 
@@ -216,11 +228,12 @@ supported targets expect.
   `persistent: false` for event pages where supported.
 - Host permissions belong in `permissions` in MV2.
 - `scripting` is available in Firefox MV2 (102+) but not in Chrome, Chromium,
-  or Edge MV2.
+  or Edge MV2. Opera and Naver have no MV2 build target.
 - `tabs.executeScript` exists natively in MV2 but is intentionally omitted
   from this package.
 - `browser_specific_settings.gecko.id` is required for a stable Firefox add-on
-  ID. Chrome/Chromium legacy MV2 remains outside current support scope.
+  ID. Chrome and Chromium legacy MV2 remain outside current support scope.
+  Opera and Naver are MV3-only build targets.
 - Edge MV2 remains in a deprecation transition. As of the verification date,
   Microsoft documents warnings and staged disablement, with enterprise
   deprecation in early 2027; do not treat Edge MV2 as a long-term target.

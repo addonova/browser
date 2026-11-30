@@ -1,6 +1,7 @@
 # API Compatibility and Permissions
 
-Status: implementation baseline for `@addonova/browser` `0.1.0`.
+Status: implementation baseline plus current Unreleased Opera and Naver
+additions for `@addonova/browser`.
 
 The verified namespace/method matrix, manifest guidance, and source list are in
 [`compatibility-matrix.md`](./compatibility-matrix.md). It was checked against
@@ -8,7 +9,7 @@ MDN browser-compat-data and official browser documentation on 2026-11-09.
 
 Legend: supported · conditional · unavailable
 
-| Module | Chromium MV3 (Chrome/Chromium/Edge) | Firefox | Permissions / notes |
+| Module | Chromium MV3 (Chrome/Chromium/Edge/Opera/Naver) | Firefox | Permissions / notes |
 | --- | --- | --- | --- |
 | `runtime` | supported | supported | Core extension API; no extra permission. `onSuspend` exists in both engines but has different lifecycle timing. |
 | `storage` | supported | supported | `storage` permission. `session` (Chrome 102+ MV3, Firefox 115+) and `managed` are availability-checked. `managed` is read-only; Firefox `getBytesInUse` is area/version-dependent. |
@@ -30,11 +31,13 @@ Legend: supported · conditional · unavailable
 
 ## Manifest-version scope
 
-- Chrome and Chromium legacy MV2 are outside current support scope: stable
+- Chrome, Chromium, Edge, Opera, and Naver are current Chromium-family targets.
+  Chrome and Chromium legacy MV2 are outside current support scope: stable
   releases no longer load general MV2 extensions. Edge legacy MV2 is still in
   a deprecation transition and is conditional. Firefox supports both MV2 and
-  MV3.
-- MV3 Chromium targets use `background.service_worker`; Firefox MV3 uses
+  MV3. Opera and Naver Whale are MV3-only at the Addonova build level, with no
+  package-defined runtime MV2 support.
+- Chromium-family MV3 targets use `background.service_worker`; Firefox MV3 uses
   `background.scripts` event pages. MV2 Firefox uses `browser_action` or
   `page_action`.
 - Host permissions move from `permissions` in MV2 to `host_permissions` /

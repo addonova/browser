@@ -11,6 +11,8 @@ describe('normalizeCompileTarget', () => {
     expect(normalizeCompileTarget('chromium')).toBe('chromium');
     expect(normalizeCompileTarget('firefox')).toBe('firefox');
     expect(normalizeCompileTarget('edge')).toBe('edge');
+    expect(normalizeCompileTarget('opera')).toBe('opera');
+    expect(normalizeCompileTarget('naver')).toBe('naver');
   });
 
   it('falls back to auto for unknown values', () => {

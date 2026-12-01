@@ -1,7 +1,7 @@
 # API Compatibility and Permissions
 
-Status: implementation baseline plus current Unreleased Opera and Naver
-additions for `@addonova/browser`.
+Status: implementation baseline for `@addonova/browser` 0.2.2, including the
+Opera and Naver targets.
 
 The verified namespace/method matrix, manifest guidance, and source list are in
 [`compatibility-matrix.md`](./compatibility-matrix.md). It was checked against
@@ -45,6 +45,10 @@ Legend: supported · conditional · unavailable
   a user gesture.
 - The library does not generate or modify manifests, and it does not inject
   manifest-declared content scripts.
+- For a single-manifest build, define `__ADDONOVA_MANIFEST_VERSION__` as `2` or
+  `3`. With `3`, action resolution uses only `action`; with `2`, it tries
+  `browserAction`, then `action`, then `pageAction`. Without a define, the
+  runtime `getManifest()` value selects the path.
 
 ## Explicit failure behavior
 

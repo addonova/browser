@@ -1,7 +1,7 @@
 # Compatibility Matrix
 
-Status: Phase 6 verified baseline plus current Unreleased Opera and Naver
-additions for `@addonova/browser`.
+Status: verified baseline for `@addonova/browser` 0.2.2, including the Opera and
+Naver targets.
 
 Verification date: 2026-11-09.
 
@@ -131,9 +131,13 @@ version notes are not asserted for those targets.
 
 ### Action
 
-- MV3 uses `action`; MV2 prefers `browserAction`, then `action`, then
-  `pageAction`. `ActionApi.area` exposes the resolved native namespace or
+- MV3 uses `action` and never falls back to `browserAction` or `pageAction`,
+  including fixed-manifest builds. MV2 prefers `browserAction`, then `action`,
+  then `pageAction`. `ActionApi.area` exposes the resolved native namespace or
   `null`.
+- Without a build define, the runtime `getManifest()` value selects that path.
+  Defining `__ADDONOVA_MANIFEST_VERSION__` as `2` or `3` fixes it at build time
+  and lets bundlers remove the unused action branch.
 - Firefox MV3 `action` is available from Firefox 109. Firefox MV2 uses
   `browserAction`/`pageAction`.
 - `openPopup()` is version-gated in Chrome (Chrome 127+) and conditional in the

@@ -576,6 +576,20 @@ It makes target-dependent runtime behavior deterministic. It does not replace
 the subpath alias for code elimination. Invalid or missing values fall back to
 `'auto'`.
 
+A second optional definition, `__ADDONOVA_MANIFEST_VERSION__`, selects the
+action resolution path for single-manifest builds:
+
+```js
+define: {
+  __ADDONOVA_MANIFEST_VERSION__: '3',
+}
+```
+
+Use `'2'` for MV2 bundles; other defined values use the MV3 path. Without the
+definition, the package reads `manifest_version` from the runtime. A fixed `3`
+build removes the `browserAction` and `pageAction` fallbacks. See
+[`docs/build-integration.md`](docs/build-integration.md).
+
 Fixed subpaths already know their target, so they skip the compile-time target
 fallback entirely. This keeps `BROWSER_TARGETS` and `build/target` out of
 fixed-target bundles that only need `getBrowserInfo()`.

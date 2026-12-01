@@ -115,11 +115,15 @@ export default {
 };
 ```
 
-## Compile-time definition
+## Compile-time definitions
 
-The optional global definition `__ADDONOVA_BROWSER__` accepts the string
-expressions `'chrome'`, `'chromium'`, `'edge'`, `'firefox'`, `'opera'`, `'naver'`,
-or `'auto'`:
+Two optional global definitions are supported.
+
+### Browser target
+
+The optional definition `__ADDONOVA_BROWSER__` accepts the string expressions
+`'chrome'`, `'chromium'`, `'edge'`, `'firefox'`, `'opera'`, `'naver'`, or
+`'auto'`:
 
 ```js
 define: {
@@ -135,6 +139,25 @@ The definition does **not** replace the alias for code elimination. Use it to
 make target-dependent runtime behavior deterministic; use the subpath alias to
 exclude other adapter implementations from the bundle.
 
+### Manifest version
+
+The optional numeric definition `__ADDONOVA_MANIFEST_VERSION__` accepts `2` or
+`3`. In a bundler define map, pass the number as a string so the replacement is
+a numeric literal:
+
+```js
+define: {
+  __ADDONOVA_MANIFEST_VERSION__: '3',
+}
+```
+
+It selects the action resolution path: `3` keeps only `action`, while `2` keeps
+the `browserAction`, `action`, and `pageAction` lookup. Other defined values use
+the MV3 path. Without the definition, the package reads `manifest_version` from
+the runtime `getManifest()`. Because the value is known at build time, the
+unused branch is tree-shaken; fixed MV3 targets such as Opera and Naver should
+set it to `3`.
+
 ## What is preserved and removed
 
 Verified against generated Guchho bundles in `tests/build/tree-shaking.test.ts`:
@@ -146,6 +169,8 @@ Verified against generated Guchho bundles in `tests/build/tree-shaking.test.ts`:
 - Firefox keeps only `firefox`, removes Chrome, Chromium, and Edge.
 - Opera and Naver keep shared `chromium`, remove `chrome`, `edge`, and
   `firefox`, and do not retain runtime target resolution.
+- Defining `__ADDONOVA_MANIFEST_VERSION__` as `3` drops `browserAction` and
+  `pageAction` from the action bundle; `2` retains the MV2 lookup path.
 - Importing only `tabs` removes storage, bookmarks, downloads, notifications,
   and cookies.
 - Importing `tabs` and `storage` keeps both and still removes unused modules.
@@ -161,6 +186,8 @@ Addonova should implement build-time selection purely as bundler configuration:
 - Map `--browser chrome|chromium|edge|firefox|opera|naver` to the matching
   subpath alias.
 - Set `__ADDONOVA_BROWSER__` to the same target when a definition is useful.
+- Set `__ADDONOVA_MANIFEST_VERSION__` to the bundle's manifest version when
+  known; MV3 targets should use `3`.
 - Use the full `@addonova/browser/opera` and `@addonova/browser/naver` entries
   for their MV3-only build targets.
 - Keep `@addonova/browser` external when the host extension build intentionally

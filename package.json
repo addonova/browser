@@ -88,7 +88,12 @@
   },
   "homepage": "https://addonova.github.io/documentation/",
   "allowScripts": {
-    "guchho@1.0.9": true
+    "guchho@1.1.0": true
+  },
+  "overrides": {
+    "guchho": {
+      "@guchho/test": "$@guchho/test"
+    }
   },
   "devDependencies": {
     "@guchho/test": "^0.0.2",

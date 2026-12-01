@@ -1,6 +1,6 @@
 {
   "name": "@addonova/browser",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Unified APIs for cross-browser extensions.",
   "type": "module",
   "main": "./dist/index.js",

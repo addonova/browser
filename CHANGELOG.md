@@ -9,11 +9,18 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Fixed `@addonova/browser/opera` and `@addonova/browser/naver` entries using the
-  Chromium adapter; both are MV3-only build targets.
 - Public `opera` and `naver` target exports and compile-target values, with
   runtime detection for Opera (`OPR/`) and Naver Whale (`Whale/`) before the
   generic Chrome branch.
+- Support for the `__ADDONOVA_MANIFEST_VERSION__` build define, allowing
+  manifest-specific action logic to be selected and tree-shaken.
+
+### Fixed
+
+- Fixed `@addonova/browser/opera` and `@addonova/browser/naver` entries using the
+  Chromium adapter; both are MV3-only build targets.
+- Action resolution no longer falls back to `browserAction` or `pageAction` in
+  MV3; fixed-manifest builds use only the matching action surface.
 
 ## [0.2.1] - 2026-11-14
 

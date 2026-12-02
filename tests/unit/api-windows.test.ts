@@ -3,7 +3,7 @@ import { describe, expect, it } from '@guchho/test';
 import { createChromeAdapter } from '../../src/adapters/chrome/index.ts';
 import { createWindowsApi } from '../../src/api/windows/index.ts';
 import { BrowserApiError } from '../../src/shared/errors.ts';
-import { createCallbackMethod } from '../helpers/fakes.ts';
+import { createCallbackMethod, createEvent } from '../helpers/fakes.ts';
 
 const window = {
   id: 1,
@@ -14,6 +14,9 @@ const window = {
 
 function createWindowsFixture() {
   const calls: unknown[][] = [];
+  const onCreated = createEvent();
+  const onRemoved = createEvent();
+  const onFocusChanged = createEvent();
   const api = {
     windows: {
       getCurrent: createCallbackMethod(window, calls),
@@ -21,11 +24,17 @@ function createWindowsFixture() {
       update: createCallbackMethod(window, calls),
       remove: createCallbackMethod(undefined, calls),
       getAll: createCallbackMethod([window], calls),
+      onCreated,
+      onRemoved,
+      onFocusChanged,
     },
   };
 
   return {
     calls,
+    onCreated,
+    onRemoved,
+    onFocusChanged,
     windows: createWindowsApi(
       createChromeAdapter({ api, manifestVersion: 3 }),
     ),
@@ -83,5 +92,35 @@ describe('windows module', () => {
       );
       expect((error as BrowserApiError).api).toBe('windows.remove');
     }
+  });
+
+  it('exposes window events', () => {
+    const { windows, onCreated, onRemoved, onFocusChanged } =
+      createWindowsFixture();
+
+    expect(windows.onCreated).toBe(onCreated);
+    expect(windows.onRemoved).toBe(onRemoved);
+    expect(windows.onFocusChanged).toBe(onFocusChanged);
+  });
+
+  it('returns a safe unavailable event when missing', () => {
+    const { windows } = createWindowsFixture();
+    const api = {
+      windows: {
+        getCurrent: createCallbackMethod(window),
+        create: createCallbackMethod(window),
+        update: createCallbackMethod(window),
+        remove: createCallbackMethod(undefined),
+        getAll: createCallbackMethod([window]),
+      },
+    };
+    const noEvents = createWindowsApi(
+      createChromeAdapter({ api, manifestVersion: 3 }),
+    );
+
+    expect(() => noEvents.onRemoved.addListener(() => {})).toThrow(
+      BrowserApiError,
+    );
+    expect(() => windows.onRemoved.addListener(() => {})).not.toThrow();
   });
 });

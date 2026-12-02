@@ -1,6 +1,6 @@
 # API Compatibility and Permissions
 
-Status: implementation baseline for `@addonova/browser` 0.3.0, including the
+Status: implementation baseline for `@addonova/browser` 0.2.2, including the
 Opera and Naver targets.
 
 The verified namespace/method matrix, manifest guidance, and source list are in

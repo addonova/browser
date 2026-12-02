@@ -22,6 +22,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Content-script UI tests now use a local lightweight DOM harness instead of
   `happy-dom`, removing the `happy-dom` dev dependency.
 
+### Fixed
+
+- Marked `dist/testing/setup.js` as side-effectful so bundlers do not remove the
+  automatic fake-browser setup.
+- Corrected the documented baseline version and made README documentation links
+  resolve from npm.
+
 ## [0.2.2] - 2026-12-01
 
 ### Added

@@ -1,3 +1,4 @@
+import type { BrowserEvent } from '../shared/events.ts';
 import type { Tab } from './tabs.ts';
 
 export interface Window {
@@ -56,4 +57,7 @@ export interface WindowsApi {
   ): Promise<Window>;
   remove(windowId: number): Promise<void>;
   getAll(getInfo?: WindowGetInfo): Promise<Window[]>;
+  readonly onCreated: BrowserEvent<(window: Window) => void>;
+  readonly onRemoved: BrowserEvent<(windowId: number) => void>;
+  readonly onFocusChanged: BrowserEvent<(windowId: number) => void>;
 }

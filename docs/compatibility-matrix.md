@@ -1,6 +1,6 @@
 # Compatibility Matrix
 
-Status: verified baseline for `@addonova/browser` 0.3.0, including the Opera and
+Status: verified baseline for `@addonova/browser` 0.2.2, including the Opera and
 Naver targets.
 
 Verification date: 2026-11-09.

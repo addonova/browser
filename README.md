@@ -27,7 +27,7 @@ normalizes the differences that can be normalized safely:
 
 The package does not generate manifests, inject content scripts, grant
 permissions, or emulate an API the browser does not provide. See the verified
-[compatibility matrix](docs/compatibility-matrix.md) for the exact support
+[compatibility matrix](https://github.com/addonova/browser/blob/main/docs/compatibility-matrix.md) for the exact support
 surface.
 
 ## Installation
@@ -330,13 +330,13 @@ dependency.
 
 ### End-to-end tests
 
-See [`docs/playwright-e2e.md`](docs/playwright-e2e.md) for a Playwright guide
+See [`docs/playwright-e2e.md`](https://github.com/addonova/browser/blob/main/docs/playwright-e2e.md) for a Playwright guide
 that loads the built extension into a persistent Chromium context.
 
 ## Browser compatibility
 
 The verified matrix is in
-[`docs/compatibility-matrix.md`](docs/compatibility-matrix.md). The short
+[`docs/compatibility-matrix.md`](https://github.com/addonova/browser/blob/main/docs/compatibility-matrix.md). The short
 version:
 
 - Chrome, Chromium, Edge, Opera, and Naver are current Chromium-family targets
@@ -555,7 +555,7 @@ retains Edge plus shared Chromium code, a Firefox build retains Firefox code, an
 Opera and Naver builds retain the shared Chromium code without the Chrome, Edge,
 or Firefox adapters. Importing only `tabs` removes unrelated API modules.
 Dynamic access through the `browser` object intentionally retains every API. See
-[`docs/build-integration.md`](docs/build-integration.md).
+[`docs/build-integration.md`](https://github.com/addonova/browser/blob/main/docs/build-integration.md).
 
 Fixed subpaths also avoid runtime compile-target validation. A bundle that only
 imports `getBrowserInfo()` from `@addonova/browser/chrome` does not retain
@@ -588,7 +588,7 @@ define: {
 Use `'2'` for MV2 bundles; other defined values use the MV3 path. Without the
 definition, the package reads `manifest_version` from the runtime. A fixed `3`
 build removes the `browserAction` and `pageAction` fallbacks. See
-[`docs/build-integration.md`](docs/build-integration.md).
+[`docs/build-integration.md`](https://github.com/addonova/browser/blob/main/docs/build-integration.md).
 
 Fixed subpaths already know their target, so they skip the compile-time target
 fallback entirely. This keeps `BROWSER_TARGETS` and `build/target` out of
@@ -642,7 +642,7 @@ permissions inside `permissions`, and background scripts or a background page.
 Chrome and Chromium legacy MV2 are outside current support scope; Edge MV2 is
 conditional. Opera and Naver are MV3-only build targets with no package-defined
 MV2 support.
-See the [compatibility matrix](docs/compatibility-matrix.md) for background
+See the [compatibility matrix](https://github.com/addonova/browser/blob/main/docs/compatibility-matrix.md) for background
 shapes, `webRequestBlocking`, `scripting`, and host-permission differences.
 
 Register event listeners synchronously at the top level of a service worker or
@@ -719,11 +719,11 @@ Module permission mapping:
 
 Static host permissions are granted at install time subject to browser policy.
 `permissions.request()` asks the user; it can return `false` or reject. See
-[`docs/api-compatibility.md`](docs/api-compatibility.md) and the
-[compatibility matrix](docs/compatibility-matrix.md).
+[`docs/api-compatibility.md`](https://github.com/addonova/browser/blob/main/docs/api-compatibility.md) and the
+[compatibility matrix](https://github.com/addonova/browser/blob/main/docs/compatibility-matrix.md).
 
 Packaging and manual browser smoke-test steps are in
-[`docs/integration-testing.md`](docs/integration-testing.md).
+[`docs/integration-testing.md`](https://github.com/addonova/browser/blob/main/docs/integration-testing.md).
 
 Do not publish to npm without explicit authorization. Security issues should be
 reported according to [`SECURITY`](https://github.com/addonova/.github/blob/main/.github/SECURITY.md).

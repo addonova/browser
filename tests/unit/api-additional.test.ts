@@ -367,7 +367,9 @@ describe('webNavigation module', () => {
   it('throws for missing navigation events', () => {
     const navigation = createWebNavigationApi(adapterFor({}));
 
-    expect(() => navigation.onCompleted).toThrow(/not available/);
+    expect(() => navigation.onCompleted.addListener(() => {})).toThrow(
+      /not available/,
+    );
   });
 });
 

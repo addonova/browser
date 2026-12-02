@@ -18,8 +18,8 @@ Validate the publishable package:
 
 ```sh
 npm pack
-npx publint ./addonova-browser-0.2.2.tgz
-npx @arethetypeswrong/cli ./addonova-browser-0.2.2.tgz --profile esm-only
+npx publint ./addonova-browser-0.3.0.tgz
+npx @arethetypeswrong/cli ./addonova-browser-0.3.0.tgz --profile esm-only
 ```
 
 The package is ESM-only. The `node16-cjs` and `node10` resolutions are ignored

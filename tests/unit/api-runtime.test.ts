@@ -157,6 +157,8 @@ describe('runtime module', () => {
       createChromeAdapter({ api, manifestVersion: 3 }),
     );
 
-    expect(() => runtime.onStartup).toThrow(/not available/);
+    expect(() => runtime.onStartup.addListener(() => {})).toThrow(
+      /not available/,
+    );
   });
 });

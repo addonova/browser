@@ -6,7 +6,7 @@ import type {
   WindowsApi,
   WindowUpdateProperties,
 } from '../../types/windows.ts';
-import { callAsync } from '../helpers.ts';
+import { callAsync, requireEvent } from '../helpers.ts';
 
 export function createWindowsApi(adapter: BrowserAdapter): WindowsApi {
   return {
@@ -54,6 +54,24 @@ export function createWindowsApi(adapter: BrowserAdapter): WindowsApi {
             ['windows', 'getAll'],
             getInfo,
           );
+    },
+    get onCreated() {
+      return requireEvent<WindowsApi['onCreated']>(
+        adapter,
+        ['windows', 'onCreated'],
+      );
+    },
+    get onRemoved() {
+      return requireEvent<WindowsApi['onRemoved']>(
+        adapter,
+        ['windows', 'onRemoved'],
+      );
+    },
+    get onFocusChanged() {
+      return requireEvent<WindowsApi['onFocusChanged']>(
+        adapter,
+        ['windows', 'onFocusChanged'],
+      );
     },
   };
 }

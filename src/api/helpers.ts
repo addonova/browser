@@ -90,18 +90,50 @@ export function requireMethod<FunctionType extends AnyFunction>(
   return resolveMethod(adapter, path).method as FunctionType;
 }
 
+function unavailableEvent<TEvent extends BrowserEvent>(
+  api: string,
+  reason?: ApiAvailabilityReason,
+): TEvent {
+  const throwUnsupported = () => {
+    throw unsupportedApiError(api, reason);
+  };
+
+  return {
+    addListener: throwUnsupported,
+    removeListener: throwUnsupported,
+    hasListener: () => false,
+    hasListeners: () => false,
+  } as unknown as TEvent;
+}
+
 export function requireEvent<TEvent extends BrowserEvent>(
   adapter: BrowserAdapter,
   path: ApiPath,
 ): TEvent {
-  requireCapability(adapter, path);
+  const api = path.join('.');
+  const availability = adapter.availability(capabilityQuery(path));
+
+  if (!availability.available) {
+    return unavailableEvent<TEvent>(api, availability.reason);
+  }
+
   const event = readPathValue(adapter, path);
 
   if (!isBrowserEvent(event)) {
-    throw unsupportedApiError(path.join('.'));
+    return unavailableEvent<TEvent>(api, 'missing-api');
   }
 
   return event as TEvent;
+}
+
+export function tryGetEvent<TEvent extends BrowserEvent>(
+  adapter: BrowserAdapter,
+  path: ApiPath,
+): TEvent | undefined {
+  const availability = adapter.availability(capabilityQuery(path));
+  if (!availability.available) return undefined;
+  const event = readPathValue(adapter, path);
+  return isBrowserEvent(event) ? (event as TEvent) : undefined;
 }
 
 export function callSync<Result>(

@@ -1,6 +1,6 @@
 {
   "name": "@addonova/browser",
-  "version": "0.3.0",
+  "version": "0.2.2",
   "description": "Unified APIs for cross-browser extensions.",
   "type": "module",
   "main": "./dist/index.js",
@@ -99,7 +99,6 @@
     "@guchho/test": "^0.0.2",
     "@types/node": "^26.6.6",
     "guchho": "1.1.0",
-    "happy-dom": "^21.0.4",
     "typescript": "^7.0.2"
   },
   "peerDependencies": {

@@ -49,7 +49,9 @@
     "README.md",
     "LICENSE"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "dist/testing/setup.js"
+  ],
   "engines": {
     "node": ">=20"
   },

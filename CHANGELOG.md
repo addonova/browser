@@ -5,6 +5,21 @@ All notable changes to `@addonova/browser` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-02
+
+### Added
+
+- Window lifecycle events: the `windows` API now exposes `onCreated`,
+  `onRemoved`, and `onFocusChanged`, with matching event support in the
+  in-memory fake browser.
+
+### Changed
+
+- Accessing an event for an unsupported API now returns an inert event object
+  instead of throwing immediately; calling `addListener` throws the
+  `BROWSER_UNSUPPORTED_API` error. This keeps event references stable while
+  still surfacing unsupported APIs.
+
 ## [0.2.2] - 2026-12-01
 
 ### Added

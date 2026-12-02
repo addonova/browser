@@ -10,6 +10,7 @@ const tsconfigPath = fileURLToPath(
 
 interface PackageJson {
   readonly exports: Record<string, { readonly types: string; readonly import: string }>;
+  readonly sideEffects?: boolean | readonly string[];
 }
 
 interface TsConfig {
@@ -32,6 +33,14 @@ describe('browser package configuration', () => {
       types: './dist/entries/naver.d.ts',
       import: './dist/entries/naver.js',
     });
+  });
+
+  it('marks the side-effectful test setup entry for bundlers', () => {
+    const packageJson = JSON.parse(
+      readFileSync(packagePath, 'utf8'),
+    ) as PackageJson;
+
+    expect(packageJson.sideEffects).toEqual(['dist/testing/setup.js']);
   });
 
   it('maps the opera and naver subpaths in TypeScript paths', () => {

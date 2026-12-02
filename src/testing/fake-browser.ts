@@ -166,6 +166,9 @@ export interface FakeWindows {
     getInfo?: Record<string, unknown>,
     callback?: (windows: Window[]) => void,
   ): Promise<Window[]>;
+  readonly onCreated: FakeEvent<[window: Window]>;
+  readonly onRemoved: FakeEvent<[windowId: number]>;
+  readonly onFocusChanged: FakeEvent<[windowId: number]>;
 }
 
 export interface FakeAction {
@@ -437,6 +440,9 @@ export function createFakeBrowser(
   const permissionsOnRemoved = event<
     [permissions: Record<string, unknown>]
   >();
+  const windowsOnCreated = event<[window: Window]>();
+  const windowsOnRemoved = event<[windowId: number]>();
+  const windowsOnFocusChanged = event<[windowId: number]>();
   const notificationsOnClicked = event<[id: string]>();
   const notificationsOnClosed = event<[id: string, byUser: boolean]>();
   const notificationsOnButtonClicked = event<
@@ -751,6 +757,8 @@ export function createFakeBrowser(
       };
       state.nextWindowId += 1;
       state.windows.set(window.id as number, window);
+      windowsOnCreated.emit(window);
+      if (window.focused) windowsOnFocusChanged.emit(window.id as number);
       deliver(callback, window);
 
       return Promise.resolve(window);
@@ -764,13 +772,16 @@ export function createFakeBrowser(
         ...updates,
       } as Window;
       state.windows.set(windowId, window);
+      if (updates.focused === true) windowsOnFocusChanged.emit(windowId);
       deliver(callback, window);
 
       return Promise.resolve(window);
     },
     remove(...args: unknown[]): Promise<void> {
       const callback = takeCallback(args);
-      state.windows.delete(args[0] as number);
+      const windowId = args[0] as number;
+      const removed = state.windows.delete(windowId);
+      if (removed) windowsOnRemoved.emit(windowId);
       deliver(callback, undefined);
 
       return Promise.resolve();
@@ -782,6 +793,9 @@ export function createFakeBrowser(
 
       return Promise.resolve(values);
     },
+    onCreated: windowsOnCreated,
+    onRemoved: windowsOnRemoved,
+    onFocusChanged: windowsOnFocusChanged,
   };
 
   const action: FakeAction = {

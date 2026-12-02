@@ -130,7 +130,9 @@ describe('compatibility matrix regression', () => {
       }),
     );
 
-    expect(() => runtime.onSuspend).toThrow(/not available/);
+    expect(() => runtime.onSuspend.addListener(() => {})).toThrow(
+      /not available/,
+    );
   });
 
   it('reports a missing storage.session area and rejects on access', async () => {
@@ -196,6 +198,8 @@ describe('compatibility matrix regression', () => {
 
     expect(error?.code).toBe('BROWSER_UNSUPPORTED_API');
     expect(error?.api).toBe('notifications.update');
-    expect(() => notifications.onButtonClicked).toThrow(/not available/);
+    expect(() =>
+      notifications.onButtonClicked.addListener(() => {}),
+    ).toThrow(/not available/);
   });
 });

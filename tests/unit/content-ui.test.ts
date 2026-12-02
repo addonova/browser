@@ -5,7 +5,6 @@ import {
   expect,
   it,
 } from '@guchho/test';
-import { Window } from 'happy-dom';
 
 import {
   createContentScriptContext,
@@ -17,17 +16,21 @@ import {
   installFakeBrowser,
   uninstallFakeBrowser,
 } from '../../src/testing/fake-browser.ts';
+import { createTestDom, type TestDom } from '../helpers/dom.ts';
 
-let window: Window;
+let dom: TestDom;
 
 beforeEach(() => {
   installFakeBrowser();
-  window = new Window({ url: 'https://example.com/' });
+  dom = createTestDom();
   const scope = globalThis as Record<string, unknown>;
-  scope.window = window;
-  scope.document = window.document;
-  scope.MutationObserver = window.MutationObserver;
-  window.document.body.innerHTML = '<main id="anchor"></main>';
+  scope.window = dom.window;
+  scope.document = dom.document;
+  scope.MutationObserver = dom.MutationObserver;
+
+  const anchor = dom.document.createElement('main');
+  anchor.id = 'anchor';
+  dom.document.body.append(anchor);
 });
 
 afterEach(() => {
@@ -36,7 +39,7 @@ afterEach(() => {
   delete scope.window;
   delete scope.document;
   delete scope.MutationObserver;
-  window.close();
+  dom.dispose();
 });
 
 describe('content script UI', () => {

@@ -19,6 +19,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   instead of throwing immediately; calling `addListener` throws the
   `BROWSER_UNSUPPORTED_API` error. This keeps event references stable while
   still surfacing unsupported APIs.
+- Content-script UI tests now use a local lightweight DOM harness instead of
+  `happy-dom`, removing the `happy-dom` dev dependency.
 
 ## [0.2.2] - 2026-12-01
 

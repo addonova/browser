@@ -6,6 +6,7 @@
     "moduleResolution": "NodeNext",
     "paths": {
       "@addonova/browser": ["./src/index.ts"],
+      "@addonova/browser/audit": ["./src/audit/index.ts"],
       "@addonova/browser/testing": ["./src/testing/index.ts"],
       "@addonova/browser/testing/setup": ["./src/testing/setup.ts"],
       "@addonova/browser/chrome": ["./src/entries/chrome.ts"],

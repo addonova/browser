@@ -9,8 +9,11 @@ import type {
   TabUpdateProperties,
 } from '../../types/tabs.ts';
 import { callAsync, requireEvent } from '../helpers.ts';
+import { withTabsNativeNamespace } from '../native-namespaces.ts';
 
 export function createTabsApi(adapter: BrowserAdapter): TabsApi {
+  adapter = withTabsNativeNamespace(adapter);
+
   return {
     query(queryInfo?: TabsQuery): Promise<Tab[]> {
       return queryInfo === undefined

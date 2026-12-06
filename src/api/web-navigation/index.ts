@@ -1,10 +1,13 @@
 import type { BrowserAdapter } from '../../adapters/types.ts';
 import type { WebNavigationApi } from '../../types/web-navigation.ts';
 import { requireEvent } from '../helpers.ts';
+import { withWebNavigationNativeNamespace } from '../native-namespaces.ts';
 
 export function createWebNavigationApi(
   adapter: BrowserAdapter,
 ): WebNavigationApi {
+  adapter = withWebNavigationNativeNamespace(adapter);
+
   return {
     get onBeforeNavigate() {
       return requireEvent<

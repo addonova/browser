@@ -1,10 +1,13 @@
 import type { BrowserAdapter } from '../../adapters/types.ts';
 import type { WebRequestApi } from '../../types/web-request.ts';
 import { requireEvent } from '../helpers.ts';
+import { withWebRequestNativeNamespace } from '../native-namespaces.ts';
 
 export function createWebRequestApi(
   adapter: BrowserAdapter,
 ): WebRequestApi {
+  adapter = withWebRequestNativeNamespace(adapter);
+
   return {
     get onBeforeRequest() {
       return requireEvent<

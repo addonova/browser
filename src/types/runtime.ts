@@ -57,6 +57,7 @@ export interface RuntimeApi {
   readonly id: string;
   getManifest<T = Manifest>(): T;
   getURL(path: string): string;
+  setUninstallURL(url: string): Promise<void>;
   sendMessage<T = unknown>(
     message: unknown,
     options?: MessageOptions,

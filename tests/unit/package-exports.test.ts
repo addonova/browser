@@ -35,6 +35,25 @@ describe('browser package configuration', () => {
     });
   });
 
+  it('exports the audit subpath', () => {
+    const packageJson = JSON.parse(
+      readFileSync(packagePath, 'utf8'),
+    ) as PackageJson;
+
+    expect(packageJson.exports['./audit']).toEqual({
+      types: './dist/audit/index.d.ts',
+      import: './dist/audit/index.js',
+    });
+  });
+
+  it('maps the audit subpath in TypeScript paths', () => {
+    const tsconfig = JSON.parse(readFileSync(tsconfigPath, 'utf8')) as TsConfig;
+
+    expect(tsconfig.compilerOptions.paths?.['@addonova/browser/audit']).toEqual(
+      ['./src/audit/index.ts'],
+    );
+  });
+
   it('marks the side-effectful test setup entry for bundlers', () => {
     const packageJson = JSON.parse(
       readFileSync(packagePath, 'utf8'),

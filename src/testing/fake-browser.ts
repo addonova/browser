@@ -51,6 +51,7 @@ export interface FakeRuntime {
   lastError: undefined;
   getManifest<T = Record<string, unknown>>(): T;
   getURL(path: string): string;
+  setUninstallURL(url: string): Promise<void>;
   sendMessage<T = unknown>(
     message: unknown,
     callback?: (response: T) => void,
@@ -461,6 +462,8 @@ export function createFakeBrowser(
     url: `chrome-extension://${id}/content.js`,
   };
 
+  let uninstallURL = '';
+
   const runtime: FakeRuntime = {
     id,
     lastError: undefined,
@@ -474,6 +477,10 @@ export function createFakeBrowser(
           : `chrome-extension://${id}/`;
 
       return `${prefix}${path.replace(/^\//, '')}`;
+    },
+    setUninstallURL(url: string): Promise<void> {
+      uninstallURL = url;
+      return Promise.resolve();
     },
     sendMessage<T = unknown>(...args: unknown[]): Promise<T> {
       const callback = takeCallback(args);

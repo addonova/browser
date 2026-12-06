@@ -6,10 +6,13 @@ import type {
   DownloadsApi,
 } from '../../types/downloads.ts';
 import { callAsync, requireEvent } from '../helpers.ts';
+import { withDownloadsNativeNamespace } from '../native-namespaces.ts';
 
 export function createDownloadsApi(
   adapter: BrowserAdapter,
 ): DownloadsApi {
+  adapter = withDownloadsNativeNamespace(adapter);
+
   return {
     download(options: DownloadOptions): Promise<number> {
       return callAsync<number>(

@@ -29,6 +29,9 @@ export function createRuntimeApi(adapter: BrowserAdapter): RuntimeApi {
     getURL(path: string): string {
       return callSync<string>(adapter, ['runtime', 'getURL'], path);
     },
+    setUninstallURL(url: string): Promise<void> {
+      return callAsync<void>(adapter, ['runtime', 'setUninstallURL'], url);
+    },
     sendMessage<T = unknown>(
       message: unknown,
       options?: MessageOptions,

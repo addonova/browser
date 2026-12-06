@@ -7,8 +7,11 @@ import type {
   CookieSetDetails,
 } from '../../types/cookies.ts';
 import { callAsync, requireEvent } from '../helpers.ts';
+import { withCookiesNativeNamespace } from '../native-namespaces.ts';
 
 export function createCookiesApi(adapter: BrowserAdapter): CookiesApi {
+  adapter = withCookiesNativeNamespace(adapter);
+
   return {
     get(details: CookieDetails): Promise<Cookie | null> {
       return callAsync<Cookie | null>(

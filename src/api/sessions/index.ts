@@ -5,10 +5,13 @@ import type {
   SessionsFilter,
 } from '../../types/sessions.ts';
 import { callAsync, requireEvent } from '../helpers.ts';
+import { withSessionsNativeNamespace } from '../native-namespaces.ts';
 
 export function createSessionsApi(
   adapter: BrowserAdapter,
 ): SessionsApi {
+  adapter = withSessionsNativeNamespace(adapter);
+
   return {
     getRecentlyClosed(
       filter?: SessionsFilter,

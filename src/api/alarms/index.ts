@@ -9,8 +9,11 @@ import {
   callVoid,
   requireEvent,
 } from '../helpers.ts';
+import { withAlarmsNativeNamespace } from '../native-namespaces.ts';
 
 export function createAlarmsApi(adapter: BrowserAdapter): AlarmsApi {
+  adapter = withAlarmsNativeNamespace(adapter);
+
   return {
     create(
       nameOrInfo: string | AlarmCreateInfo,

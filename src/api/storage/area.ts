@@ -5,7 +5,7 @@ import type {
   StorageItems,
   StorageKeys,
 } from '../../types/storage.ts';
-import { callAsync } from '../helpers.ts';
+import { callStorageMethod } from './native.ts';
 
 export function createStorageArea<
   T extends StorageItems = StorageItems,
@@ -13,21 +13,16 @@ export function createStorageArea<
   adapter: BrowserAdapter,
   area: StorageAreaName,
 ): StorageArea<T> {
-  const path = (method: string) =>
-    ['storage', area, method] as const;
-
-  const get = ((keys?: unknown): Promise<StorageItems> => {
-    const target = path('get');
-
-    return keys === undefined
-      ? callAsync<StorageItems>(adapter, target)
-      : callAsync<StorageItems>(adapter, target, keys);
-  }) as unknown as StorageArea<T>['get'];
+  const get = ((keys?: unknown): Promise<StorageItems> =>
+    keys === undefined
+      ? callStorageMethod<StorageItems>(adapter, area, 'get', [])
+      : callStorageMethod<StorageItems>(adapter, area, 'get', [keys])) as
+    unknown as StorageArea<T>['get'];
 
   return {
     get,
     set(items: Partial<T> | StorageItems): Promise<void> {
-      return callAsync<void>(adapter, path('set'), items);
+      return callStorageMethod<void>(adapter, area, 'set', [items]);
     },
     remove(
       keys:
@@ -36,17 +31,15 @@ export function createStorageArea<
         | StorageKeys
         | null,
     ): Promise<void> {
-      return callAsync<void>(adapter, path('remove'), keys);
+      return callStorageMethod<void>(adapter, area, 'remove', [keys]);
     },
     clear(): Promise<void> {
-      return callAsync<void>(adapter, path('clear'));
+      return callStorageMethod<void>(adapter, area, 'clear', []);
     },
     getBytesInUse(keys?: StorageKeys | null): Promise<number> {
-      const target = path('getBytesInUse');
-
       return keys === undefined || keys === null
-        ? callAsync<number>(adapter, target)
-        : callAsync<number>(adapter, target, keys);
+        ? callStorageMethod<number>(adapter, area, 'getBytesInUse', [])
+        : callStorageMethod<number>(adapter, area, 'getBytesInUse', [keys]);
     },
   };
 }

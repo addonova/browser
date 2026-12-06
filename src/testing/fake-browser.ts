@@ -462,8 +462,6 @@ export function createFakeBrowser(
     url: `chrome-extension://${id}/content.js`,
   };
 
-  let uninstallURL = '';
-
   const runtime: FakeRuntime = {
     id,
     lastError: undefined,
@@ -478,8 +476,7 @@ export function createFakeBrowser(
 
       return `${prefix}${path.replace(/^\//, '')}`;
     },
-    setUninstallURL(url: string): Promise<void> {
-      uninstallURL = url;
+    setUninstallURL(_url: string): Promise<void> {
       return Promise.resolve();
     },
     sendMessage<T = unknown>(...args: unknown[]): Promise<T> {

@@ -1,6 +1,6 @@
 {
   "name": "@addonova/browser",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Unified APIs for cross-browser extensions.",
   "type": "module",
   "main": "./dist/index.js",
@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./audit": {
+      "types": "./dist/audit/index.d.ts",
+      "import": "./dist/audit/index.js"
     },
     "./testing": {
       "types": "./dist/testing/index.d.ts",
@@ -59,6 +63,7 @@
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "audit": "npm run build && node scripts/audit.mjs",
     "test": "guchho test",
     "test:watch": "guchho test watch"
   },

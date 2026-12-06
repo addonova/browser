@@ -9,10 +9,13 @@ import {
   callSync,
   requireEvent,
 } from '../helpers.ts';
+import { withContextMenusNativeNamespace } from '../native-namespaces.ts';
 
 export function createContextMenusApi(
   adapter: BrowserAdapter,
 ): ContextMenusApi {
+  adapter = withContextMenusNativeNamespace(adapter);
+
   return {
     create(createProperties: ContextMenuCreateProperties): string | number {
       return callSync<string | number>(

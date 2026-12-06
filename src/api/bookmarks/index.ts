@@ -7,10 +7,13 @@ import type {
   BookmarkUpdateChanges,
 } from '../../types/bookmarks.ts';
 import { callAsync, requireEvent } from '../helpers.ts';
+import { withBookmarksNativeNamespace } from '../native-namespaces.ts';
 
 export function createBookmarksApi(
   adapter: BrowserAdapter,
 ): BookmarksApi {
+  adapter = withBookmarksNativeNamespace(adapter);
+
   return {
     getTree(): Promise<BookmarkTreeNode[]> {
       return callAsync<BookmarkTreeNode[]>(

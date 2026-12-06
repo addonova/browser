@@ -4,10 +4,13 @@ import type {
   NotificationsApi,
 } from '../../types/notifications.ts';
 import { callAsync, requireEvent } from '../helpers.ts';
+import { withNotificationsNativeNamespace } from '../native-namespaces.ts';
 
 export function createNotificationsApi(
   adapter: BrowserAdapter,
 ): NotificationsApi {
+  adapter = withNotificationsNativeNamespace(adapter);
+
   return {
     create(options: NotificationOptions): Promise<string> {
       return callAsync<string>(

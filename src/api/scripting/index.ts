@@ -6,10 +6,13 @@ import type {
   ScriptingApi,
 } from '../../types/scripting.ts';
 import { callAsync } from '../helpers.ts';
+import { withScriptingNativeNamespace } from '../native-namespaces.ts';
 
 export function createScriptingApi(
   adapter: BrowserAdapter,
 ): ScriptingApi {
+  adapter = withScriptingNativeNamespace(adapter);
+
   return {
     executeScript<
       Result = unknown,

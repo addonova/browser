@@ -7,6 +7,37 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-05
+
+### Added
+
+- Permission static analysis audit at `@addonova/browser/audit`. It scans
+  bundled extension code together with a manifest and reports undeclared,
+  unused, and host-restricted permissions, plus API usage hidden behind
+  dynamic resolution (the pattern that made extension stores treat the
+  `storage` permission as unused).
+- `npm run audit` self-check that bundles the permission API fixture for every
+  target and runs the audit against each generated bundle.
+
+### Changed
+
+- Every permission-mapped API now emits a static per-target namespace literal
+  when the adapter uses the global extension API: `chrome.<api>` for the
+  Chromium-family targets and `browser.<api>` for Firefox. Calls keep using the
+  dynamic adapter path for injected adapters and runtime builds without a
+  compile target, so behavior is unchanged.
+- The `./audit` package subpath and matching TypeScript path mapping are now
+  exported.
+
+### Fixed
+
+- Storage methods now reference the native `chrome.storage` (callback) or
+  `browser.storage` (promise) namespace directly when the adapter uses the
+  global extension API. This keeps the generated Chrome bundles statically
+  analyzable so extension stores can detect that the `storage` permission is
+  used. Injected adapters and builds without a compile target keep using the
+  dynamic adapter path, so existing behavior is unchanged.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added

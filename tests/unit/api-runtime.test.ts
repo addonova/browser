@@ -29,6 +29,10 @@ function createChromiumFixture() {
     lastError: undefined as { message?: string } | undefined,
     getManifest: () => manifest,
     getURL: (path: string) => `chrome-extension://test-id/${path}`,
+    setUninstallURL: (url: string, callback: () => void) => {
+      void url;
+      callback();
+    },
     sendMessage: (
       message: unknown,
       callback: (response: unknown) => void,
@@ -76,6 +80,14 @@ describe('runtime module', () => {
     await expect(runtime.sendMessage({ hello: 'world' })).resolves.toEqual({
       echo: { hello: 'world' },
     });
+  });
+
+  it('wraps setUninstallURL in a Promise', async () => {
+    const { runtime } = createChromiumFixture();
+
+    await expect(
+      runtime.setUninstallURL('https://example.com/uninstall'),
+    ).resolves.toBeUndefined();
   });
 
   it('preserves native Promise messaging for Firefox', async () => {

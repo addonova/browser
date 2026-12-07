@@ -7,7 +7,7 @@ import type {
   StorageItemMeta,
   StorageItemOptions,
 } from '../../types/storage.ts';
-import { BrowserApiError } from '../../shared/errors.ts';
+import { BrowserApiError, reportAsyncError } from '../../shared/errors.ts';
 import { requireEvent } from '../helpers.ts';
 import { createStorageArea } from './area.ts';
 
@@ -151,7 +151,7 @@ export function createStorageItem<T>(
           .then((newValue) => {
             callback(newValue, change.oldValue as T | undefined);
           })
-          .catch(() => {});
+          .catch(reportAsyncError);
       };
 
       event.addListener(listener);

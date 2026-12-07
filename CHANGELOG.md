@@ -7,6 +7,29 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-07
+
+### Changed
+
+- Promise-based adapters now normalize rejected calls into `BrowserApiError`,
+  matching the callback and synchronous error paths.
+- `isPermissionError` no longer treats generic "access" errors as permission
+  failures.
+
+### Fixed
+
+- Message handlers that throw synchronously now serialize the failure instead
+  of escaping the `runtime.onMessage` listener.
+- `formatMessage` performs a single substitution pass so replacement values
+  containing `$1`-style tokens are no longer substituted again.
+- Content-script invalidation now runs and clears every callback even when one
+  throws, reporting the failure instead of aborting cleanup.
+- Auto-mounted content UIs no longer retry indefinitely when mounting fails,
+  which previously looped on the UI's own DOM mutations and could exhaust
+  memory. `autoMount({ once: true })` also stops as soon as the mount succeeds.
+- Storage item watchers and auto-mounted content UIs now report asynchronous
+  failures instead of swallowing them silently.
+
 ## [0.3.1] - 2026-12-05
 
 ### Added

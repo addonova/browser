@@ -162,7 +162,9 @@ export function callAsync<Result>(
     try {
       return Promise.resolve(
         method.call(receiver, ...args) as Result | PromiseLike<Result>,
-      );
+      ).catch((error: unknown) => {
+        throw normalizeBrowserApiError(error, { api });
+      });
     } catch (error) {
       return Promise.reject(normalizeBrowserApiError(error, { api }));
     }

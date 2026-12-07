@@ -53,13 +53,16 @@ export function formatMessage(
 
   const values =
     typeof substitutions === 'string' ? [substitutions] : substitutions;
-  let result = message.replace(/\$\$/g, '\u0000');
 
-  values.forEach((value, index) => {
-    result = result.replaceAll(`$${index + 1}`, value);
+  return message.replace(/\$(\$|[1-9])/g, (match, token: string) => {
+    if (token === '$') {
+      return '$';
+    }
+
+    const value = values[Number(token) - 1];
+
+    return value === undefined ? match : value;
   });
-
-  return result.replace(/\u0000/g, '$');
 }
 
 export const i18nHelper: I18nHelper = {

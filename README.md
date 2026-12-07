@@ -261,7 +261,9 @@ UI helpers support `anchor` selectors or elements, `append` modes
 (`first`, `last`, `before`, `after`, `replace`), `position`
 (`inline`, `overlay`, `modal`), `alignment`, `zIndex`, and `onRemove`.
 `autoMount()` mounts when the anchor appears, remounts when it is removed, and
-stops on context invalidation.
+stops on context invalidation. Mount failures are reported instead of being
+retried forever for the same anchor, and `autoMount({ once: true })` stops after
+the first successful mount.
 
 ### i18n
 
@@ -279,6 +281,8 @@ formatMessage('Selected $1 item(s)', '3');
 ```
 
 `t()` falls back to the message name when the browser returns an empty string.
+Placeholders are substituted in a single pass, so `$1`-style tokens inside
+replacement values are left untouched.
 
 ## Testing
 
@@ -420,6 +424,8 @@ Shared exports:
   reason.
 - `isBrowserSupported()`: whether an extension runtime is available.
 - `BrowserApiError`: normalized error class with a `code`.
+- `isPermissionError(error)`: detects permission failures without matching
+  unrelated "access" errors.
 - `callbackToPromise`, `promisifyMethod`, and event helpers for advanced
   integrations.
 
@@ -678,6 +684,9 @@ Error codes:
 | `BROWSER_UNSUPPORTED_ENVIRONMENT` | No extension runtime was detected. |
 | `BROWSER_PERMISSION_DENIED` | The browser reported a permission failure. |
 | `BROWSER_API_FAILED` | A native API failed for another reason. |
+
+All adapters reject with `BrowserApiError`, including native Promise-based
+Firefox APIs, so callback and promise browsers share the same error contract.
 
 No module fakes success, silently no-ops, or falls back to an unrequested API.
 

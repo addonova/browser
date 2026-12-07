@@ -6,6 +6,8 @@ import {
   it,
 } from '@guchho/test';
 
+import { createExtensionMessaging } from '../../src/messaging/index.ts';
+import type { MessagingRuntime } from '../../src/messaging/index.ts';
 import {
   defineExtensionMessaging,
 } from '../../src/messaging/root.ts';
@@ -86,6 +88,61 @@ describe('extension messaging', () => {
       );
       expect((error as BrowserApiError).message).toBe('Permission denied.');
     }
+
+    stop();
+  });
+
+  it('serializes synchronous handler errors without escaping the listener', async () => {
+    const listeners = new Set<
+      Parameters<MessagingRuntime['onMessage']['addListener']>[0]
+    >();
+    const state = { threw: false };
+    let response: unknown;
+
+    const runtime: MessagingRuntime = {
+      sendMessage<T = unknown>(message: unknown): Promise<T> {
+        for (const listener of listeners) {
+          try {
+            listener(message, { id: 'test' }, (value) => {
+              response = value;
+            });
+          } catch {
+            state.threw = true;
+          }
+        }
+
+        return (async () => {
+          await Promise.resolve();
+          await Promise.resolve();
+          await Promise.resolve();
+
+          return response as T;
+        })();
+      },
+      onMessage: {
+        addListener(listener) {
+          listeners.add(listener);
+        },
+        removeListener(listener) {
+          listeners.delete(listener);
+        },
+        hasListener(listener) {
+          return listeners.has(listener);
+        },
+        hasListeners() {
+          return listeners.size > 0;
+        },
+      },
+    };
+    const messenger = createExtensionMessaging<Protocol>(runtime);
+    const stop = messenger.onMessage('fail', () => {
+      throw new Error('sync failure');
+    });
+
+    await expect(messenger.sendMessage('fail')).rejects.toThrow(
+      'sync failure',
+    );
+    expect(state.threw).toBe(false);
 
     stop();
   });

@@ -5,7 +5,9 @@ import {
   isBrowserApiError,
   isPermissionError,
   normalizeBrowserApiError,
+  reportAsyncError,
 } from '../../src/shared/errors.ts';
+import { captureAsyncErrors } from '../helpers/fakes.ts';
 
 describe('BrowserApiError', () => {
   it('carries a code, message, and api', () => {
@@ -56,5 +58,32 @@ describe('BrowserApiError', () => {
 
     const error = normalizeBrowserApiError(new Error('Permission denied'));
     expect(error.code).toBe('BROWSER_PERMISSION_DENIED');
+  });
+
+  it('does not classify generic access errors as permission failures', () => {
+    expect(
+      isPermissionError(new Error('Cannot access property of undefined')),
+    ).toBe(false);
+    expect(isPermissionError(new Error('Cannot access a chrome:// URL'))).toBe(
+      true,
+    );
+    expect(
+      isPermissionError(
+        new Error('Access to the specified host is forbidden'),
+      ),
+    ).toBe(true);
+    expect(isPermissionError(new Error('This operation was denied'))).toBe(
+      true,
+    );
+  });
+
+  it('reports asynchronous errors without swallowing them', async () => {
+    const capture = captureAsyncErrors();
+
+    reportAsyncError(new Error('async boom'));
+    await capture.restore();
+
+    expect(capture.errors).toHaveLength(1);
+    expect((capture.errors[0] as Error).message).toBe('async boom');
   });
 });

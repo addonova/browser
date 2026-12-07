@@ -1,4 +1,4 @@
-import { BrowserApiError } from '../shared/errors.ts';
+import { BrowserApiError, reportAsyncError } from '../shared/errors.ts';
 
 export type ContentScriptTimer = ReturnType<typeof globalThis.setTimeout>;
 
@@ -225,10 +225,24 @@ export function createContentScriptContext(
       }
       listeners.clear();
 
-      for (const callback of [...invalidationCallbacks]) {
-        callback();
-      }
+      const callbacks = [...invalidationCallbacks];
       invalidationCallbacks.clear();
+
+      let firstError: unknown;
+
+      for (const callback of callbacks) {
+        try {
+          callback();
+        } catch (error) {
+          if (firstError === undefined) {
+            firstError = error;
+          }
+        }
+      }
+
+      if (firstError !== undefined) {
+        reportAsyncError(firstError);
+      }
     },
   };
 

@@ -100,7 +100,9 @@ export function callStorageMethod<Result>(
           callable.call(storageArea, ...args) as
             | Result
             | PromiseLike<Result>,
-        );
+        ).catch((error: unknown) => {
+          throw normalizeBrowserApiError(error, { api });
+        });
       } catch (error) {
         return Promise.reject(normalizeBrowserApiError(error, { api }));
       }

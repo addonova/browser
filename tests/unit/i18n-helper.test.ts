@@ -13,6 +13,19 @@ describe('i18n helpers', () => {
     expect(formatMessage('Welcome $1', 'Ada')).toBe('Welcome Ada');
   });
 
+  it('does not re-substitute placeholders inside replacement values', () => {
+    expect(formatMessage('$1 $2', ['$2', 'b'])).toBe('$2 b');
+    expect(formatMessage('$$1 $1', ['x'])).toBe('$1 x');
+    expect(formatMessage('$10 $1', ['x'])).toBe('x0 x');
+    expect(formatMessage('$2', ['x'])).toBe('$2');
+  });
+
+  it('substitutes every supported placeholder once', () => {
+    const values = Array.from({ length: 9 }, (_, index) => String(index + 1));
+
+    expect(formatMessage('$1$2$3$4$5$6$7$8$9', values)).toBe('123456789');
+  });
+
   it('falls back to message keys for missing messages', () => {
     const messages: Record<string, string> = {
       greeting: 'Hello $1',

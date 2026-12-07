@@ -178,12 +178,13 @@ describe('native storage calls', () => {
     expect((caught as BrowserApiError).code).toBe('BROWSER_API_FAILED');
   });
 
-  it('propagates rejected promises like the dynamic path', async () => {
+  it('normalizes rejected promises into typed errors', async () => {
+    const cause = new Error('promise failed');
     const browserApi = {
       runtime: { id: 'test' },
       storage: {
         local: {
-          get: () => Promise.reject(new Error('promise failed')),
+          get: () => Promise.reject(cause),
         },
       },
     };
@@ -199,9 +200,38 @@ describe('native storage calls', () => {
       caught = error;
     }
 
-    expect(caught).toBeInstanceOf(Error);
-    expect((caught as Error).message).toBe('promise failed');
-    expect(caught).not.toBeInstanceOf(BrowserApiError);
+    expect(caught).toBeInstanceOf(BrowserApiError);
+    expect((caught as BrowserApiError).code).toBe('BROWSER_API_FAILED');
+    expect((caught as BrowserApiError).message).toBe('promise failed');
+    expect((caught as BrowserApiError).api).toBe('storage.local.get');
+    expect((caught as BrowserApiError).cause).toBe(cause);
+  });
+
+  it('classifies rejected permission errors', async () => {
+    const browserApi = {
+      runtime: { id: 'test' },
+      storage: {
+        local: {
+          get: () => Promise.reject(new Error('Permission denied')),
+        },
+      },
+    };
+    setGlobal('browser', browserApi);
+
+    const adapter = createAdapter(browserApi);
+
+    let caught: unknown;
+
+    try {
+      await callStorageMethod(adapter, 'local', 'get', ['key']);
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toBeInstanceOf(BrowserApiError);
+    expect((caught as BrowserApiError).code).toBe(
+      'BROWSER_PERMISSION_DENIED',
+    );
   });
 
   it('reads getBytesInUse through the static namespace', async () => {

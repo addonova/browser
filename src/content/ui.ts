@@ -1,4 +1,4 @@
-import { BrowserApiError } from '../shared/errors.ts';
+import { BrowserApiError, reportAsyncError } from '../shared/errors.ts';
 import type { ContentScriptContext } from './context.ts';
 
 export type UiAnchor =
@@ -303,7 +303,27 @@ function createUi<T>(
     }
 
     let stopped = false;
+    let pending = false;
+    let failedAnchor: Element | null = null;
     let invalidatedCleanup: (() => void) | undefined;
+
+    const startMount = (anchor: Element): void => {
+      pending = true;
+      void mount().then(
+        () => {
+          pending = false;
+
+          if (autoOptions.once === true) {
+            stop();
+          }
+        },
+        (error: unknown) => {
+          pending = false;
+          failedAnchor = anchor;
+          reportAsyncError(error);
+        },
+      );
+    };
 
     const check = (): void => {
       if (stopped) {
@@ -313,6 +333,8 @@ function createUi<T>(
       const anchor = resolveAnchor(options.anchor, document);
 
       if (anchor === null) {
+        failedAnchor = null;
+
         if (hasMounted || host !== undefined) {
           remove();
         }
@@ -320,15 +342,19 @@ function createUi<T>(
         return;
       }
 
-      if (!hasMounted) {
-        void mount().catch(() => {});
-      } else if (host !== undefined && !host.isConnected) {
-        remove();
-        void mount().catch(() => {});
+      if (failedAnchor !== anchor) {
+        failedAnchor = null;
       }
 
-      if (autoOptions.once === true && hasMounted) {
-        stop();
+      if (pending || failedAnchor === anchor) {
+        return;
+      }
+
+      if (!hasMounted) {
+        startMount(anchor);
+      } else if (host !== undefined && !host.isConnected) {
+        remove();
+        startMount(anchor);
       }
     };
 

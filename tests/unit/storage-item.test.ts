@@ -4,6 +4,7 @@ import { createChromeAdapter } from '../../src/adapters/chrome/index.ts';
 import { createStorageApi } from '../../src/api/storage/index.ts';
 import { BrowserApiError } from '../../src/shared/errors.ts';
 import { createFakeBrowser } from '../../src/testing/fake-browser.ts';
+import { captureAsyncErrors } from '../helpers/fakes.ts';
 
 function createFixture() {
   const fake = createFakeBrowser();
@@ -109,6 +110,29 @@ describe('typed storage items', () => {
     await storage.sync.set({ watched: 3 });
     await Promise.resolve();
     expect(changes).toEqual([[2, undefined]]);
+  });
+
+  it('surfaces watch failures instead of swallowing them', async () => {
+    const { fake, storage } = createFixture();
+    const item = storage.defineItem<number>('watched-without-fallback');
+    const values: number[] = [];
+    const stop = item.watch((value) => {
+      values.push(value);
+    });
+
+    await fake.storage.local.set({ 'watched-without-fallback': 1 });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(values).toEqual([1]);
+
+    const capture = captureAsyncErrors();
+    await fake.storage.local.remove('watched-without-fallback');
+    await capture.restore();
+
+    expect(capture.errors).toHaveLength(1);
+    expect(capture.errors[0]).toBeInstanceOf(BrowserApiError);
+
+    stop();
   });
 
   it('throws a typed error when no fallback or init exists', async () => {

@@ -12,6 +12,7 @@ import {
   installFakeBrowser,
   uninstallFakeBrowser,
 } from '../../src/testing/fake-browser.ts';
+import { captureAsyncErrors } from '../helpers/fakes.ts';
 
 beforeEach(() => {
   installFakeBrowser();
@@ -63,6 +64,33 @@ describe('content script context', () => {
     context.invalidate();
     target.dispatchEvent(new Event('test'));
     expect(calls).toBe(1);
+  });
+
+  it('runs every invalidation callback and clears them when one throws', async () => {
+    const context = createContentScriptContext({ validateRuntime: false });
+    const calls: string[] = [];
+
+    context.onInvalidated(() => {
+      calls.push('first');
+    });
+    context.onInvalidated(() => {
+      calls.push('second');
+      throw new Error('invalidated');
+    });
+    context.onInvalidated(() => {
+      calls.push('third');
+    });
+
+    const capture = captureAsyncErrors();
+    context.invalidate();
+    await capture.restore();
+
+    expect(calls).toEqual(['first', 'second', 'third']);
+    expect(capture.errors).toHaveLength(1);
+    expect((capture.errors[0] as Error).message).toBe('invalidated');
+
+    context.invalidate();
+    expect(calls).toEqual(['first', 'second', 'third']);
   });
 
   it('returns a no-op cleanup for already invalidated contexts', () => {

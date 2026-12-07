@@ -37,6 +37,36 @@ export function createPromiseMethod(
   };
 }
 
+export interface AsyncErrorCapture {
+  readonly errors: unknown[];
+  restore(): Promise<void>;
+}
+
+export function captureAsyncErrors(): AsyncErrorCapture {
+  const errors: unknown[] = [];
+  const original = globalThis.queueMicrotask;
+
+  globalThis.queueMicrotask = ((callback: () => void) => {
+    original(() => {
+      try {
+        callback();
+      } catch (error) {
+        errors.push(error);
+      }
+    });
+  }) as typeof globalThis.queueMicrotask;
+
+  return {
+    errors,
+    async restore(): Promise<void> {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+      globalThis.queueMicrotask = original;
+    },
+  };
+}
+
 export function createEvent<
   Args extends readonly unknown[] = readonly unknown[],
 >(): FakeEvent<Args> {

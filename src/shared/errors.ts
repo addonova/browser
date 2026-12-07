@@ -40,7 +40,15 @@ export function isBrowserApiError(value: unknown): value is BrowserApiError {
 
 export function isPermissionError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
-  return /permission|not allowed|denied|access/i.test(message);
+  return /permission|not allowed|forbidden|denied|cannot access (?:a |an |the )?(?:chrome|extension|contents?|host|page|url|tab)/i.test(
+    message,
+  );
+}
+
+export function reportAsyncError(error: unknown): void {
+  queueMicrotask(() => {
+    throw error;
+  });
 }
 
 export function normalizeBrowserApiError(

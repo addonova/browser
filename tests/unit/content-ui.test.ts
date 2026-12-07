@@ -17,6 +17,7 @@ import {
   uninstallFakeBrowser,
 } from '../../src/testing/fake-browser.ts';
 import { createTestDom, type TestDom } from '../helpers/dom.ts';
+import { captureAsyncErrors } from '../helpers/fakes.ts';
 
 let dom: TestDom;
 
@@ -153,6 +154,31 @@ describe('content script UI', () => {
     expect(ui.mounted).toBeUndefined();
     stop();
     context.invalidate();
+  });
+
+  it('surfaces auto-mount failures instead of swallowing them', async () => {
+    const context = createContentScriptContext({
+      validateRuntime: false,
+    });
+    const ui = createIntegratedUi(context, {
+      anchor: '#anchor',
+      onMount() {
+        throw new Error('mount failed');
+      },
+    });
+
+    const capture = captureAsyncErrors();
+    const stop = ui.autoMount();
+    await capture.restore();
+
+    try {
+      expect(
+        capture.errors.map((error) => (error as Error).message),
+      ).toContain('mount failed');
+    } finally {
+      stop();
+      context.invalidate();
+    }
   });
 
   it('unmounts auto-mounted UIs when the context is invalidated', async () => {

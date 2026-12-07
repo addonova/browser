@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@guchho/test';
 
 import { createChromeAdapter } from '../../src/adapters/chrome/index.ts';
+import { createFirefoxAdapter } from '../../src/adapters/firefox/index.ts';
 import { createTabsApi } from '../../src/api/tabs/index.ts';
 import { BrowserApiError } from '../../src/shared/errors.ts';
 import {
@@ -148,6 +149,30 @@ describe('tabs module', () => {
         'BROWSER_UNSUPPORTED_API',
       );
       expect((error as BrowserApiError).api).toBe('tabs.reload');
+    }
+  });
+
+  it('normalizes native promise rejections', async () => {
+    const cause = new Error('query failed');
+    const api = {
+      runtime: { id: 'test' },
+      tabs: {
+        query: () => Promise.reject(cause),
+      },
+    };
+    const tabs = createTabsApi(
+      createFirefoxAdapter({ api, manifestVersion: 3 }),
+    );
+
+    try {
+      await tabs.query();
+      throw new Error('expected rejection');
+    } catch (error) {
+      expect(error).toBeInstanceOf(BrowserApiError);
+      expect((error as BrowserApiError).code).toBe('BROWSER_API_FAILED');
+      expect((error as BrowserApiError).message).toBe('query failed');
+      expect((error as BrowserApiError).api).toBe('tabs.query');
+      expect((error as BrowserApiError).cause).toBe(cause);
     }
   });
 });

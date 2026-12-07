@@ -126,19 +126,21 @@ export function createExtensionMessaging<
           return false;
         }
 
-        void Promise.resolve(
-          handler({
-            data: message.data as MessageData<P, K>,
-            sender,
-          }),
-        ).then(
-          (data) => {
-            sendResponse(successResponse(data));
-          },
-          (error: unknown) => {
-            sendResponse(failureResponse(error));
-          },
-        );
+        void Promise.resolve()
+          .then(() =>
+            handler({
+              data: message.data as MessageData<P, K>,
+              sender,
+            }),
+          )
+          .then(
+            (data) => {
+              sendResponse(successResponse(data));
+            },
+            (error: unknown) => {
+              sendResponse(failureResponse(error));
+            },
+          );
 
         return true;
       };

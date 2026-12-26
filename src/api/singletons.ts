@@ -18,6 +18,9 @@ import { createWebRequestApi } from './web-request/index.ts';
 import { createWindowsApi } from './windows/index.ts';
 import { resolveAdapter } from '../browser/resolve.ts';
 import { createLazyAdapter } from './lazy-adapter.ts';
+import { createManagementApi } from './management/index.ts';
+import { createOffscreenApi } from './offscreen/index.ts';
+import { createTabCaptureApi } from './tab-capture/index.ts';
 
 const adapter = createLazyAdapter(resolveAdapter);
 
@@ -39,6 +42,9 @@ export const sessions = /*#__PURE__*/ createSessionsApi(adapter);
 export const webNavigation = /*#__PURE__*/ createWebNavigationApi(adapter);
 export const webRequest = /*#__PURE__*/ createWebRequestApi(adapter);
 export const bookmarks = /*#__PURE__*/ createBookmarksApi(adapter);
+export const management = /*#__PURE__*/ createManagementApi(adapter);
+export const offscreen = /*#__PURE__*/ createOffscreenApi(adapter);
+export const tabCapture = /*#__PURE__*/ createTabCaptureApi(adapter);
 
 export const browser = {
   runtime,
@@ -59,6 +65,9 @@ export const browser = {
   webNavigation,
   webRequest,
   i18n,
+  management,
+  offscreen,
+  tabCapture,
 } as const;
 
 export type Browser = typeof browser;

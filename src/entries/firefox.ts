@@ -9,6 +9,9 @@ import { createCookiesApi } from '../api/cookies/index.ts';
 import { createDownloadsApi } from '../api/downloads/index.ts';
 import { createI18nApi } from '../api/i18n/index.ts';
 import { createLazyAdapter } from '../api/lazy-adapter.ts';
+import { createManagementApi } from '../api/management/index.ts';
+import { createOffscreenApi } from '../api/offscreen/index.ts';
+import { createTabCaptureApi } from '../api/tab-capture/index.ts';
 import type { AdapterProvider } from '../api/lazy-adapter.ts';
 import { createNotificationsApi } from '../api/notifications/index.ts';
 import { createPermissionsApi } from '../api/permissions/index.ts';
@@ -82,6 +85,9 @@ export const sessions = /*#__PURE__*/ createSessionsApi(adapter);
 export const webNavigation = /*#__PURE__*/ createWebNavigationApi(adapter);
 export const webRequest = /*#__PURE__*/ createWebRequestApi(adapter);
 export const bookmarks = /*#__PURE__*/ createBookmarksApi(adapter);
+export const management = /*#__PURE__*/ createManagementApi(adapter);
+export const offscreen = /*#__PURE__*/ createOffscreenApi(adapter);
+export const tabCapture = /*#__PURE__*/ createTabCaptureApi(adapter);
 
 export const browser = {
   runtime,
@@ -102,6 +108,9 @@ export const browser = {
   webNavigation,
   webRequest,
   i18n,
+  management,
+  offscreen,
+  tabCapture,
 } as const;
 
 export type Browser = typeof browser;

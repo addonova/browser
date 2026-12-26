@@ -115,6 +115,20 @@ export type {
   StorageKeys,
 } from './storage.ts';
 export type {
+  GetSelfResult,
+  ManagementApi,
+} from './management.ts';
+export type {
+  OffscreenApi,
+  OffscreenCreateDetails,
+  OffscreenReason,
+} from './offscreen.ts';
+export type {
+  GetMediaStreamIdOptions,
+  TabCaptureApi,
+  TabCaptureStatusChangedInfo,
+} from './tab-capture.ts';
+export type {
   MutedInfo,
   Tab,
   TabCreateProperties,

@@ -10,6 +10,8 @@ import type {
   StorageChanges,
 } from '../types/storage.ts';
 import type {
+  ExtensionContext,
+  ExtensionContextFilter,
   MessageSender,
   SendResponse,
 } from '../types/runtime.ts';
@@ -52,6 +54,7 @@ export interface FakeRuntime {
   getManifest<T = Record<string, unknown>>(): T;
   getURL(path: string): string;
   setUninstallURL(url: string): Promise<void>;
+  getContexts(filter?: ExtensionContextFilter): Promise<ExtensionContext[]>;
   sendMessage<T = unknown>(
     message: unknown,
     callback?: (response: T) => void,
@@ -309,6 +312,7 @@ export interface FakeBrowser {
   readonly bookmarks: Record<string, unknown>;
   readonly webNavigation: Record<string, unknown>;
   readonly webRequest: Record<string, unknown>;
+  readonly contexts: ExtensionContext[];
   reset(): void;
 }
 
@@ -316,6 +320,7 @@ interface MutableState {
   storage: Record<StorageAreaName, Map<string, unknown>>;
   tabs: Map<number, Tab>;
   windows: Map<number, Window>;
+  contexts: ExtensionContext[];
   currentWindowId: number;
   nextTabId: number;
   nextWindowId: number;
@@ -386,6 +391,7 @@ export function createFakeBrowser(
     },
     tabs: new Map(),
     windows: new Map(),
+    contexts: [],
     currentWindowId: 1,
     nextTabId: 1,
     nextWindowId: 2,
@@ -478,6 +484,14 @@ export function createFakeBrowser(
     },
     setUninstallURL(_url: string): Promise<void> {
       return Promise.resolve();
+    },
+    getContexts(...args: unknown[]): Promise<ExtensionContext[]> {
+      const callback = takeCallback(args);
+      const filter = (args[0] as ExtensionContextFilter | undefined) ?? undefined;
+      const contexts = filterContexts(state.contexts, filter);
+      deliver(callback, contexts);
+
+      return Promise.resolve(contexts);
     },
     sendMessage<T = unknown>(...args: unknown[]): Promise<T> {
       const callback = takeCallback(args);
@@ -755,6 +769,8 @@ export function createFakeBrowser(
       const window: Window = {
         id: state.nextWindowId,
         focused: true,
+        incognito: false,
+        alwaysOnTop: false,
         type: 'normal',
         state: 'normal',
         ...properties,
@@ -1277,6 +1293,8 @@ export function createFakeBrowser(
     state.windows.set(state.currentWindowId, {
       id: state.currentWindowId,
       focused: true,
+      incognito: false,
+      alwaysOnTop: false,
       type: 'normal',
       state: 'normal',
     });
@@ -1306,6 +1324,9 @@ export function createFakeBrowser(
     bookmarks,
     webNavigation,
     webRequest,
+    get contexts() {
+      return state.contexts;
+    },
     reset(): void {
       for (const area of Object.values(state.storage)) {
         area.clear();
@@ -1313,9 +1334,12 @@ export function createFakeBrowser(
 
       state.tabs.clear();
       state.windows.clear();
+      state.contexts.length = 0;
       state.windows.set(state.currentWindowId, {
         id: state.currentWindowId,
         focused: true,
+        incognito: false,
+        alwaysOnTop: false,
         type: 'normal',
         state: 'normal',
       });
@@ -1608,6 +1632,46 @@ function toArray(value: unknown): string[] {
     : [];
 }
 
+
+function filterContexts(
+  contexts: readonly ExtensionContext[],
+  filter?: ExtensionContextFilter,
+): ExtensionContext[] {
+  if (filter === undefined) {
+    return [...contexts];
+  }
+
+  return contexts.filter((context) => {
+    if (filter.contextTypes && !filter.contextTypes.includes(context.contextType)) {
+      return false;
+    }
+    if (filter.contextIds && !filter.contextIds.includes(context.contextId)) {
+      return false;
+    }
+    if (filter.tabIds && !filter.tabIds.includes(context.tabId)) {
+      return false;
+    }
+    if (filter.frameIds && !filter.frameIds.includes(context.frameId)) {
+      return false;
+    }
+    if (filter.windowIds && !filter.windowIds.includes(context.windowId)) {
+      return false;
+    }
+    if (filter.documentIds && !filter.documentIds.includes(context.documentId ?? '')) {
+      return false;
+    }
+    if (filter.documentUrls && !filter.documentUrls.includes(context.documentUrl ?? '')) {
+      return false;
+    }
+    if (filter.documentOrigins && !filter.documentOrigins.includes(context.documentOrigin ?? '')) {
+      return false;
+    }
+    if (filter.incognito !== undefined && context.incognito !== filter.incognito) {
+      return false;
+    }
+    return true;
+  });
+}
 function applySubstitutions(
   message: string,
   substitutions: string | readonly string[] | undefined,

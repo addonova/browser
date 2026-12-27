@@ -25,8 +25,8 @@ Legend: supported · conditional · unavailable
 | `downloads` | supported | supported | `downloads` permission. `DownloadItem` is a structural subset. |
 | `scripting` | supported in MV3; unavailable in Chromium MV2 | supported in MV2 (102+) and MV3 | `scripting` plus host permissions or `activeTab`. No `tabs.executeScript` emulation. |
 | `sessions` | supported | supported | `sessions` permission. Firefox recently closed entries may omit URL/title/favIconUrl. |
-| `webNavigation` | supported | supported | `webNavigation` permission. Event passthrough only. |
-| `webRequest` | conditional in MV3; unavailable in Chromium MV2 | conditional | `webRequest` plus host permissions. Event passthrough only; blocking helpers are omitted. Chromium MV3 is observational. |
+| `webNavigation` | supported | supported | `webNavigation` permission. `getAllFrames(details)`, `getFrame(details)`, and typed event filters/events. |
+| `webRequest` | conditional in MV3; unavailable in Chromium MV2 | conditional | `webRequest` plus host permissions. `handlerBehaviorChanged`, typed events/filters, and `extraInfoSpec` forwarding; `filterResponseData`/`getSecurityInfo` remain omitted. Chromium MV3 is observational. |
 | `i18n` | supported | supported | Uses `_locales`; no runtime permission. |
 
 ## Manifest-version scope

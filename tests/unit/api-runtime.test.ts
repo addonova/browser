@@ -5,6 +5,7 @@ import { createFirefoxAdapter } from '../../src/adapters/firefox/index.ts';
 import { createRuntimeApi } from '../../src/api/runtime/index.ts';
 import { BrowserApiError } from '../../src/shared/errors.ts';
 import { createEvent } from '../helpers/fakes.ts';
+import type { ExtensionContext } from '../../src/types/runtime.ts';
 
 const manifest = {
   manifest_version: 3,
@@ -24,6 +25,17 @@ function createChromiumFixture() {
     onMessage,
     onDisconnect: createEvent(),
   };
+  const getContextsCalls: unknown[][] = [];
+  const contexts: ExtensionContext[] = [
+    {
+      contextType: 'BACKGROUND',
+      contextId: 'bg',
+      tabId: -1,
+      frameId: -1,
+      windowId: -1,
+      incognito: false,
+    },
+  ];
   const runtimeApi = {
     id: 'test-id',
     lastError: undefined as { message?: string } | undefined,
@@ -32,6 +44,19 @@ function createChromiumFixture() {
     setUninstallURL: (url: string, callback: () => void) => {
       void url;
       callback();
+    },
+    getContexts: (
+      filterOrCallback: unknown,
+      callback?: (result: ExtensionContext[]) => void,
+    ) => {
+      if (typeof filterOrCallback === 'function') {
+        getContextsCalls.push([]);
+        (filterOrCallback as (result: ExtensionContext[]) => void)(contexts);
+        return;
+      }
+
+      getContextsCalls.push([filterOrCallback]);
+      callback?.(contexts);
     },
     sendMessage: (
       message: unknown,
@@ -53,6 +78,8 @@ function createChromiumFixture() {
   return {
     api,
     runtimeApi,
+    getContextsCalls,
+    contexts,
     onMessage,
     onInstalled,
     onStartup,
@@ -90,12 +117,36 @@ describe('runtime module', () => {
     ).resolves.toBeUndefined();
   });
 
+  it('gets extension contexts and forwards filters', async () => {
+    const { runtime, contexts, getContextsCalls } = createChromiumFixture();
+    const filter = { contextTypes: ['BACKGROUND'] as const };
+
+    await expect(runtime.getContexts()).resolves.toEqual(contexts);
+    await expect(runtime.getContexts(filter)).resolves.toEqual(contexts);
+    expect(getContextsCalls).toEqual([[], [filter]]);
+  });
+
   it('preserves native Promise messaging for Firefox', async () => {
+    const contexts: ExtensionContext[] = [
+      {
+        contextType: 'BACKGROUND',
+        contextId: 'bg',
+        tabId: -1,
+        frameId: -1,
+        windowId: -1,
+        incognito: false,
+      },
+    ];
+    const getContextsCalls: unknown[][] = [];
     const api = {
       runtime: {
         id: 'test-id',
         getManifest: () => manifest,
         getURL: (path: string) => `moz-extension://test-id/${path}`,
+        getContexts: (filter?: unknown) => {
+          getContextsCalls.push(filter === undefined ? [] : [filter]);
+          return Promise.resolve(contexts);
+        },
         sendMessage: (message: unknown) =>
           Promise.resolve({ echo: message }),
         connect: () => ({
@@ -118,7 +169,9 @@ describe('runtime module', () => {
     await expect(runtime.sendMessage('ping')).resolves.toEqual({
       echo: 'ping',
     });
+    await expect(runtime.getContexts()).resolves.toEqual(contexts);
     expect(runtime.getURL('a.html')).toBe('moz-extension://test-id/a.html');
+    expect(getContextsCalls).toEqual([[]]);
   });
 
   it('returns connection ports', () => {
@@ -172,5 +225,66 @@ describe('runtime module', () => {
     expect(() => runtime.onStartup.addListener(() => {})).toThrow(
       /not available/,
     );
+  });
+
+  it('exposes lastError from the native runtime namespace', () => {
+    const { runtime, runtimeApi } = createChromiumFixture();
+
+    expect(runtime.lastError).toBeUndefined();
+    runtimeApi.lastError = { message: 'Something failed' };
+    expect(runtime.lastError).toEqual({ message: 'Something failed' });
+  });
+
+  it('forwards extensionId overloads for sendMessage and connect', async () => {
+    const sendMessageCalls: unknown[][] = [];
+    const connectCalls: unknown[][] = [];
+    const port = {
+      name: 'external',
+      postMessage() {},
+      disconnect() {},
+      onMessage: createEvent(),
+      onDisconnect: createEvent(),
+    };
+    const api = {
+      runtime: {
+        id: 'test-id',
+        sendMessage: (...args: unknown[]) => {
+          const callback = args[args.length - 1];
+          sendMessageCalls.push(args.slice(0, -1));
+          (callback as (response: unknown) => void)({ ok: true });
+        },
+        connect: (...args: unknown[]) => {
+          connectCalls.push(args);
+          return port;
+        },
+      },
+    };
+    const runtime = createRuntimeApi(
+      createChromeAdapter({ api, manifestVersion: 3 }),
+    );
+
+    await expect(
+      runtime.sendMessage('other-id', { hello: 'world' }),
+    ).resolves.toEqual({ ok: true });
+    await expect(
+      runtime.sendMessage('other-id', { hello: 'world' }, {
+        includeTlsChannelId: true,
+      }),
+    ).resolves.toEqual({ ok: true });
+    await expect(
+      runtime.sendMessage('ping', { includeTlsChannelId: true }),
+    ).resolves.toEqual({ ok: true });
+    expect(sendMessageCalls).toEqual([
+      ['other-id', { hello: 'world' }],
+      ['other-id', { hello: 'world' }, { includeTlsChannelId: true }],
+      ['ping', { includeTlsChannelId: true }],
+    ]);
+
+    expect(runtime.connect('other-id', { name: 'external' })).toBe(port);
+    expect(runtime.connect('other-id')).toBe(port);
+    expect(connectCalls).toEqual([
+      ['other-id', { name: 'external' }],
+      ['other-id'],
+    ]);
   });
 });

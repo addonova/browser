@@ -5,10 +5,29 @@ export type BrowserEventListener = (...args: never[]) => unknown;
 export interface BrowserEvent<
   TListener extends BrowserEventListener = BrowserEventListener,
 > {
-  addListener(listener: TListener): void;
+  addListener(listener: TListener, ...filterArgs: readonly unknown[]): void;
   removeListener(listener: TListener): void;
   hasListener?(listener: TListener): boolean;
   hasListeners?(): boolean;
+}
+
+export interface FilteredBrowserEvent<
+  TListener extends BrowserEventListener = BrowserEventListener,
+  TFilter = unknown,
+> extends BrowserEvent<TListener> {
+  addListener(listener: TListener, filter?: TFilter): void;
+}
+
+export interface FilteredRequestEvent<
+  TListener extends BrowserEventListener = BrowserEventListener,
+  TFilter = unknown,
+  TExtraInfo = unknown,
+> extends BrowserEvent<TListener> {
+  addListener(
+    listener: TListener,
+    filter?: TFilter,
+    extraInfoSpec?: readonly TExtraInfo[],
+  ): void;
 }
 
 export function isBrowserEvent(value: unknown): value is BrowserEvent {

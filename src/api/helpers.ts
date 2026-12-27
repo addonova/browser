@@ -200,6 +200,14 @@ export function callVoid(
   }
 }
 
+export function readNamespaceConstant<Result>(
+  adapter: BrowserAdapter,
+  path: ApiPath,
+): Result | undefined {
+  const value = readPathValue(adapter, path);
+  return value === undefined ? undefined : (value as Result);
+}
+
 export function isCapabilityAvailable(
   adapter: BrowserAdapter,
   path: ApiPath,

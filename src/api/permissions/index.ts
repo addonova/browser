@@ -1,5 +1,6 @@
 import type { BrowserAdapter } from '../../adapters/types.ts';
 import type {
+  HostAccessRequest,
   Permissions,
   PermissionsApi,
 } from '../../types/permissions.ts';
@@ -9,6 +10,13 @@ export function createPermissionsApi(
   adapter: BrowserAdapter,
 ): PermissionsApi {
   return {
+    addHostAccessRequest(request: HostAccessRequest): Promise<void> {
+      return callAsync<void>(
+        adapter,
+        ['permissions', 'addHostAccessRequest'],
+        request,
+      );
+    },
     contains(permissions: Permissions): Promise<boolean> {
       return callAsync<boolean>(
         adapter,
@@ -36,6 +44,13 @@ export function createPermissionsApi(
         ['permissions', 'getAll'],
       );
     },
+    removeHostAccessRequest(request: HostAccessRequest): Promise<void> {
+      return callAsync<void>(
+        adapter,
+        ['permissions', 'removeHostAccessRequest'],
+        request,
+      );
+    },
     get onAdded() {
       return requireEvent<
         PermissionsApi['onAdded']
@@ -51,6 +66,7 @@ export function createPermissionsApi(
 
 
 export type {
+  HostAccessRequest,
   Permissions,
   PermissionsApi,
 } from '../../types/permissions.ts';

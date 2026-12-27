@@ -1,5 +1,12 @@
 import type { BrowserEvent } from '../shared/events.ts';
 
+export type FolderType =
+  | 'bookmarks-bar'
+  | 'other'
+  | 'mobile'
+  | 'managed'
+  | (string & {});
+
 export interface BookmarkTreeNode {
   readonly id: string;
   readonly parentId?: string;
@@ -8,6 +15,9 @@ export interface BookmarkTreeNode {
   readonly title: string;
   readonly dateAdded?: number;
   readonly dateGroupModified?: number;
+  readonly dateLastUsed?: number;
+  readonly folderType?: FolderType;
+  readonly syncing?: boolean;
   readonly children?: readonly BookmarkTreeNode[];
   readonly unmodifiable?: string;
   readonly [key: string]: unknown;
@@ -23,6 +33,11 @@ export interface BookmarkCreateDetails {
 export interface BookmarkUpdateChanges {
   readonly title?: string;
   readonly url?: string;
+}
+
+export interface BookmarkMoveDestination {
+  readonly parentId?: string;
+  readonly index?: number;
 }
 
 export interface BookmarkSearchQuery {
@@ -49,8 +64,15 @@ export interface BookmarkMoveInfo {
   readonly oldIndex: number;
 }
 
+export interface BookmarkReorderInfo {
+  readonly childIds: readonly string[];
+}
+
 export interface BookmarksApi {
   getTree(): Promise<BookmarkTreeNode[]>;
+  getChildren(id: string): Promise<BookmarkTreeNode[]>;
+  getRecent(numberOfItems: number): Promise<BookmarkTreeNode[]>;
+  getSubTree(id: string): Promise<BookmarkTreeNode[]>;
   search(
     query: string | BookmarkSearchQuery,
   ): Promise<BookmarkTreeNode[]>;
@@ -60,8 +82,15 @@ export interface BookmarksApi {
     id: string,
     changes: BookmarkUpdateChanges,
   ): Promise<BookmarkTreeNode>;
+  move(
+    id: string,
+    destination: BookmarkMoveDestination,
+  ): Promise<BookmarkTreeNode>;
   remove(id: string): Promise<void>;
   removeTree(id: string): Promise<void>;
+  readonly MAX_SUSTAINED_WRITE_OPERATIONS_PER_MINUTE?: number | undefined;
+  readonly MAX_WRITE_OPERATIONS_PER_HOUR?: number | undefined;
+  readonly ROOT_NODE_ID?: string | undefined;
   readonly onCreated: BrowserEvent<
     (id: string, bookmark: BookmarkTreeNode) => void
   >;
@@ -74,4 +103,9 @@ export interface BookmarksApi {
   readonly onMoved: BrowserEvent<
     (id: string, moveInfo: BookmarkMoveInfo) => void
   >;
+  readonly onChildrenReordered: BrowserEvent<
+    (id: string, reorderInfo: BookmarkReorderInfo) => void
+  >;
+  readonly onImportBegan: BrowserEvent<() => void>;
+  readonly onImportEnded: BrowserEvent<() => void>;
 }

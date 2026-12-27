@@ -70,6 +70,18 @@ export function readNativeStorageBackend(
   return undefined;
 }
 
+export function readStorageAreaConstant(
+  adapter: BrowserAdapter,
+  area: StorageAreaName,
+  name: string,
+): number | undefined {
+  const backend = readNativeStorageBackend(adapter);
+  const namespace = backend?.namespace ?? adapter.namespace('storage');
+  const value = readProperty(readProperty(namespace, area), name);
+
+  return typeof value === 'number' ? value : undefined;
+}
+
 export function callStorageMethod<Result>(
   adapter: BrowserAdapter,
   area: StorageAreaName,

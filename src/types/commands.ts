@@ -1,4 +1,5 @@
 import type { BrowserEvent } from '../shared/events.ts';
+import type { Tab } from './tabs.ts';
 
 export interface Command {
   readonly name?: string;
@@ -8,5 +9,5 @@ export interface Command {
 
 export interface CommandsApi {
   getAll(): Promise<Command[]>;
-  readonly onCommand: BrowserEvent<(command: string) => void>;
+  readonly onCommand: BrowserEvent<(command: string, tab?: Tab) => void>;
 }

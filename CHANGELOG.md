@@ -7,6 +7,95 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
+### Added
+
+- Phase 2 namespaces: `idle`, `topSites`, `search`, `omnibox`,
+  `history`, `browsingData`, `identity`, `sidePanel`, `tabGroups`,
+  `declarativeNetRequest`, `userScripts`, `dns`, `dom`, `extension`, `privacy`,
+  `proxy`, and `publicSuffix`, with official types, events, permission audit
+  entries, fake-browser support, and root/entry exports.
+- Shared `events`, `extensionTypes`, and `types` declarations, including
+  `UrlFilter`, `Rule`, `Event`, `ChromeSetting`, `LevelOfControl`, and
+  official `extensionTypes` injection/image/run-at types.
+- `runtime.lastError`, `runtime.connect(extensionId?, connectInfo?)`,
+  `runtime.sendMessage(extensionId?, message, options?)`, async `onMessage`
+  listener returns, and official `ContextFilter` / `ContextType` type aliases.
+- Expanded `runtime` with `connectNative`, `getBackgroundPage`,
+  `getPackageDirectoryEntry`, `getPlatformInfo`, `getVersion`,
+  `openOptionsPage`, `reload`, `requestUpdateCheck`, `restart`,
+  `restartAfterDelay`, `sendNativeMessage`, all official lifecycle/messaging
+  events, and platform/update/install reason types.
+- `scripting` dynamic content script methods (`getRegisteredContentScripts`,
+  `registerContentScripts`, `unregisterContentScripts`,
+  `updateContentScripts`) and supporting types.
+- `action` state methods (`disable`, `enable`, badge/popup/title getters,
+  `getUserSettings`, `isEnabled`, `setBadgeTextColor`, `setPopup`) and
+  `onUserSettingsChanged`.
+- `StorageArea.getKeys()`, `setAccessLevel()`, `onChanged`, quota constants,
+  and `AccessLevel` / `SetAccessLevelOptions` types.
+- Expanded `tabs` methods, events, properties, and types, including
+  `captureVisibleTab`, `connect`, `createSplit`, `getCurrent`, zoom and
+  navigation helpers, group/ungroup and split helpers, `TabSendMessageOptions`,
+  and an additive `update(updateProperties)` overload returning
+  `Promise<Tab | undefined>`.
+- Expanded `windows` with `get`, `getLastFocused`, `onBoundsChanged`, window
+  constants, `WindowEventFilter`, `QueryOptions`, `CreateType`, `WindowState`,
+  and `WindowCreateProperties.setSelfAsOpener`.
+- Expanded `webNavigation` with `getAllFrames(details)`, `getFrame(details)`,
+  `onTabReplaced`, `TransitionQualifier`, `TransitionType`, document/frame
+  lifecycle types, and typed event filters.
+- Expanded `webRequest` with `handlerBehaviorChanged`,
+  `MAX_HANDLER_BEHAVIOR_CHANGED_CALLS_PER_10_MINUTES`, `onActionIgnored`,
+  `onAuthRequired`, `onBeforeRedirect`, `OnBeforeRedirectOptions`,
+  `extraInfoSpec` forwarding, and per-event typed details.
+- Expanded `tabCapture` with `capture()`, `getCapturedTabs()`,
+  `CaptureInfo`, `CaptureOptions`, `MediaStreamConstraint`,
+  `TabCaptureState`, `GetMediaStreamOptions`, and typed `onStatusChanged`
+  details.
+- Expanded `i18n` with `getAcceptLanguages()`, `getMessage` `escapeLt`
+  option, and `LanguageCode`; routed `src/i18n` and content-script global
+  runtime lookups through the shared adapter.
+- Expanded `offscreen`, `permissions`, `sessions`, `contextMenus`, `alarms`,
+  and `commands` with `hasDocument()`/`Reason.TESTING`, host access requests,
+  `getDevices()`/`MAX_SESSION_RESULTS`, `ACTION_MENU_TOP_LEVEL_LIMIT`,
+  persistence fields, and the optional `onCommand` tab argument.
+- Expanded `bookmarks` with `getChildren()`, `getRecent()`, `getSubTree()`,
+  `move()`, `onChildrenReordered`/`onImportBegan`/`onImportEnded`, quota and
+  root constants, and full `BookmarkTreeNode` metadata fields.
+- Expanded `cookies` with `getAllCookieStores()`, `getPartitionKey()`,
+  `CookieStore`, `FrameDetails`, `OnChangedCause`, `SameSiteStatus`, and
+  partition-key fields.
+- Expanded `downloads` with lifecycle/UI methods, `onCreated`/
+  `onDeterminingFilename`/`onErased`, and typed delta/filename/state types.
+- Expanded `management` with all 12 methods, 4 lifecycle events, and official
+  extension info/launch types; expanded `notifications` with
+  `getPermissionLevel()`, `create(notificationId?, options)`, permission
+  events, and bitmap/permission/template types.
+
+### Fixed
+
+- `src/i18n`, `src/content/context.ts`, and `src/content/ui.ts` no longer
+  bypass the shared browser adapter to access global API namespaces.
+
+### Added
+
+- `management` API with `getSelf()`.
+- `offscreen` API with `Reason`, `createDocument()`, and `closeDocument()`.
+- `tabCapture` API with `getMediaStreamId()` and `onStatusChanged`.
+- Exported the new API singletons and types from the package root and all
+  target entry points.
+- `runtime.getContexts(filter?)` returning the active extension contexts, with
+  `ExtensionContext`, `ExtensionContextFilter`, and `ExtensionContextType`
+  types exported from the package root.
+- In-memory `runtime.getContexts()` support with filter matching in the fake
+  browser, exposed through `fake.contexts`.
+
+### Changed
+
+- Documented `runtime.getContexts()` in the README API surface table.
+
 ## [0.3.2] - 2026-12-07
 
 ### Changed

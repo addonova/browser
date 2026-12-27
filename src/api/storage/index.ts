@@ -58,7 +58,10 @@ export { createStorageArea } from './area.ts';
 export { createStorageItem } from './item.ts';
 
 export type {
+  AccessLevel,
+  SetAccessLevelOptions,
   StorageApi,
+  StorageArea,
   StorageAreaName,
   StorageChange,
   StorageChanges,

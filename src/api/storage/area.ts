@@ -1,11 +1,30 @@
 import type { BrowserAdapter } from '../../adapters/types.ts';
 import type {
+  SetAccessLevelOptions,
   StorageArea,
   StorageAreaName,
   StorageItems,
   StorageKeys,
 } from '../../types/storage.ts';
-import { callStorageMethod } from './native.ts';
+import { requireEvent } from '../helpers.ts';
+import {
+  callStorageMethod,
+  readStorageAreaConstant,
+} from './native.ts';
+
+const AREA_CONSTANTS: Record<StorageAreaName, readonly string[]> = {
+  local: ['QUOTA_BYTES'],
+  sync: [
+    'MAX_ITEMS',
+    'MAX_WRITE_OPERATIONS_PER_HOUR',
+    'MAX_WRITE_OPERATIONS_PER_MINUTE',
+    'MAX_SUSTAINED_WRITE_OPERATIONS_PER_MINUTE',
+    'QUOTA_BYTES',
+    'QUOTA_BYTES_PER_ITEM',
+  ],
+  session: ['QUOTA_BYTES'],
+  managed: [],
+};
 
 export function createStorageArea<
   T extends StorageItems = StorageItems,
@@ -19,7 +38,7 @@ export function createStorageArea<
       : callStorageMethod<StorageItems>(adapter, area, 'get', [keys])) as
     unknown as StorageArea<T>['get'];
 
-  return {
+  const storageArea = {
     get,
     set(items: Partial<T> | StorageItems): Promise<void> {
       return callStorageMethod<void>(adapter, area, 'set', [items]);
@@ -41,5 +60,30 @@ export function createStorageArea<
         ? callStorageMethod<number>(adapter, area, 'getBytesInUse', [])
         : callStorageMethod<number>(adapter, area, 'getBytesInUse', [keys]);
     },
-  };
+    getKeys(): Promise<string[]> {
+      return callStorageMethod<string[]>(adapter, area, 'getKeys', []);
+    },
+    setAccessLevel(accessOptions: SetAccessLevelOptions): Promise<void> {
+      return callStorageMethod<void>(adapter, area, 'setAccessLevel', [
+        accessOptions,
+      ]);
+    },
+    get onChanged() {
+      return requireEvent<StorageArea<T>['onChanged']>(adapter, [
+        'storage',
+        area,
+        'onChanged',
+      ]);
+    },
+  } as StorageArea<T>;
+
+  for (const name of AREA_CONSTANTS[area]) {
+    Object.defineProperty(storageArea, name, {
+      get: () => readStorageAreaConstant(adapter, area, name),
+      enumerable: true,
+      configurable: true,
+    });
+  }
+
+  return storageArea;
 }

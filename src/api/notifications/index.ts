@@ -2,6 +2,7 @@ import type { BrowserAdapter } from '../../adapters/types.ts';
 import type {
   NotificationOptions,
   NotificationsApi,
+  PermissionLevel,
 } from '../../types/notifications.ts';
 import { callAsync, requireEvent } from '../helpers.ts';
 import { withNotificationsNativeNamespace } from '../native-namespaces.ts';
@@ -12,12 +13,22 @@ export function createNotificationsApi(
   adapter = withNotificationsNativeNamespace(adapter);
 
   return {
-    create(options: NotificationOptions): Promise<string> {
-      return callAsync<string>(
-        adapter,
-        ['notifications', 'create'],
-        options,
-      );
+    create(
+      optionsOrId: NotificationOptions | string,
+      maybeOptions?: NotificationOptions,
+    ): Promise<string> {
+      return typeof optionsOrId === 'string'
+        ? callAsync<string>(
+            adapter,
+            ['notifications', 'create'],
+            optionsOrId,
+            maybeOptions,
+          )
+        : callAsync<string>(
+            adapter,
+            ['notifications', 'create'],
+            optionsOrId,
+          );
     },
     update(
       notificationId: string,
@@ -43,6 +54,12 @@ export function createNotificationsApi(
         ['notifications', 'getAll'],
       );
     },
+    getPermissionLevel(): Promise<PermissionLevel> {
+      return callAsync<PermissionLevel>(
+        adapter,
+        ['notifications', 'getPermissionLevel'],
+      );
+    },
     get onClicked() {
       return requireEvent<
         NotificationsApi['onClicked']
@@ -58,13 +75,26 @@ export function createNotificationsApi(
         NotificationsApi['onButtonClicked']
       >(adapter, ['notifications', 'onButtonClicked']);
     },
+    get onPermissionLevelChanged() {
+      return requireEvent<
+        NotificationsApi['onPermissionLevelChanged']
+      >(adapter, ['notifications', 'onPermissionLevelChanged']);
+    },
+    get onShowSettings() {
+      return requireEvent<
+        NotificationsApi['onShowSettings']
+      >(adapter, ['notifications', 'onShowSettings']);
+    },
   };
 }
 
 
 export type {
+  NotificationBitmap,
   NotificationButton,
   NotificationItem,
   NotificationOptions,
   NotificationsApi,
+  PermissionLevel,
+  TemplateType,
 } from '../../types/notifications.ts';

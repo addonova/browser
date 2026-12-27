@@ -1,4 +1,5 @@
 export type OffscreenReason =
+  | 'TESTING'
   | 'AUDIO_PLAYBACK'
   | 'IFRAME_SCRIPTING'
   | 'DOM_SCRAPING'
@@ -20,8 +21,11 @@ export interface OffscreenCreateDetails {
   readonly justification: string;
 }
 
+export type CreateParameters = OffscreenCreateDetails;
+
 export interface OffscreenApi {
   readonly Reason: Readonly<Record<OffscreenReason, OffscreenReason>>;
-  createDocument(details: OffscreenCreateDetails): Promise<void>;
+  createDocument(details: CreateParameters): Promise<void>;
   closeDocument(): Promise<void>;
+  hasDocument(): Promise<boolean>;
 }

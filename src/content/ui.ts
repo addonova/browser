@@ -1,3 +1,4 @@
+import { resolveAdapter } from '../browser/resolve.ts';
 import { BrowserApiError, reportAsyncError } from '../shared/errors.ts';
 import type { ContentScriptContext } from './context.ts';
 
@@ -539,10 +540,7 @@ function resolveIframeUrl(page: string): string {
 function getGlobalRuntime():
   | { readonly getURL?: (path: string) => string }
   | undefined {
-  const global = globalThis as {
-    browser?: { readonly runtime?: { getURL?: (path: string) => string } };
-    chrome?: { readonly runtime?: { getURL?: (path: string) => string } };
-  };
-
-  return global.browser?.runtime ?? global.chrome?.runtime;
+  return resolveAdapter()?.namespace<{
+    readonly getURL?: (path: string) => string;
+  }>('runtime');
 }

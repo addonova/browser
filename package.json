@@ -95,7 +95,7 @@
   },
   "homepage": "https://addonova.github.io/documentation/",
   "allowScripts": {
-    "guchho@1.1.0": true
+    "guchho@1.1.1": true
   },
   "overrides": {
     "guchho": {
@@ -104,9 +104,9 @@
   },
   "devDependencies": {
     "@guchho/test": "^0.0.2",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "guchho": "1.1.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "@guchho/test": "^0.0.2"

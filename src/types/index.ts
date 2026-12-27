@@ -44,6 +44,18 @@ export type {
   SameSiteStatus,
 } from './cookies.ts';
 export type {
+  DnsApi,
+  DnsRecord,
+  DnsResolveFlag,
+  DnsResolveResult,
+  ResolveCallbackResolveInfo,
+} from './dns.ts';
+export type { DomApi } from './dom.ts';
+export type {
+  Event as EventsEvent,
+  Rule as EventsRule,
+} from './events.ts';
+export type {
   BooleanDelta,
   DangerType,
   DoubleDelta,
@@ -62,6 +74,26 @@ export type {
   StringDelta,
   UiOptions,
 } from './downloads.ts';
+export type {
+  ColorArray as ExtensionTypesColorArray,
+  CssOrigin,
+  DeleteInjectionDetails,
+  DocumentLifecycle as ExtensionTypesDocumentLifecycle,
+  ExecutionWorld as ExtensionTypesExecutionWorld,
+  FrameType as ExtensionTypesFrameType,
+  ImageDataType,
+  ImageDetails as ExtensionTypesImageDetails,
+  ImageFormat,
+  InjectDetails,
+  RunAt,
+} from './extension-types.ts';
+export type {
+  ExtensionApi,
+  ExtensionLastError,
+  ExtensionRequestListener,
+  ExtensionViewFetchProperties,
+  ExtensionViewType,
+} from './extension.ts';
 export type {
   DetectedLanguage,
   GetMessageOptions,
@@ -180,17 +212,29 @@ export type {
   ConnectInfo,
   ContextFilter,
   ContextType,
+  DirectoryEntry,
   ExtensionContext,
   ExtensionContextFilter,
   ExtensionContextType,
+  ExtensionLoadDetails,
   InstallDetails,
   Manifest,
   MessageOptions,
   MessageSender,
+  OnInstalledReason,
+  OnLoadedReason,
+  OnRestartRequiredReason,
+  PlatformArch,
+  PlatformInfo,
+  PlatformNaclArch,
+  PlatformOs,
   Port,
+  RequestUpdateCheckResult,
+  RequestUpdateCheckStatus,
   RuntimeApi,
   RuntimeLastError,
   SendResponse,
+  UpdateAvailableDetails,
 } from './runtime.ts';
 export type {
   AccessLevel,
@@ -273,3 +317,154 @@ export type {
   WindowState,
   WindowUpdateProperties,
 } from './windows.ts';
+export type {
+  BrowsingDataApi,
+  BrowsingDataSettingsResult,
+  DataTypeSet,
+  OriginTypes,
+  RemovalOptions,
+} from './browsing-data.ts';
+export type {
+  DeclarativeNetRequestApi,
+  DomainType as DeclarativeNetRequestDomainType,
+  ExtensionActionOptions as DeclarativeNetRequestExtensionActionOptions,
+  GetDisabledRuleIdsOptions,
+  GetRulesFilter,
+  HeaderInfo as DeclarativeNetRequestHeaderInfo,
+  HeaderOperation,
+  IsRegexSupportedResult,
+  MatchedRule,
+  MatchedRuleInfo,
+  MatchedRuleInfoDebug,
+  MatchedRulesFilter,
+  ModifyHeaderInfo,
+  QueryKeyValue,
+  QueryTransform,
+  Redirect as DeclarativeNetRequestRedirect,
+  RegexOptions,
+  RequestDetails as DeclarativeNetRequestDetails,
+  RequestMethod as DeclarativeNetRequestMethod,
+  Rule as DeclarativeNetRequestRule,
+  RuleAction,
+  RuleActionType,
+  RuleCondition,
+  RuleConditionKeys,
+  Ruleset,
+  RulesMatchedDetails,
+  TabActionCountUpdate,
+  TestMatchOutcomeResult,
+  TestMatchRequestDetails,
+  UnsupportedRegexReason,
+  UpdateRuleOptions,
+  UpdateRulesetOptions,
+  UpdateStaticRulesOptions,
+  URLTransform,
+} from './declarative-net-request.ts';
+export type {
+  HistoryApi,
+  HistoryDeleteRange,
+  HistoryItem,
+  HistorySearchQuery,
+  HistoryTransitionType,
+  HistoryVisitRemoved,
+  UrlDetails,
+  VisitItem,
+} from './history.ts';
+export type {
+  IdleApi,
+  IdleState,
+} from './idle.ts';
+export type {
+  AccountInfo,
+  AccountStatus,
+  GetAuthTokenResult,
+  IdentityApi,
+  InvalidTokenDetails,
+  ProfileDetails,
+  ProfileUserInfo,
+  TokenDetails,
+  WebAuthFlowDetails,
+} from './identity.ts';
+export type {
+  AutofillBlockedType,
+  IPHandlingPolicy,
+  PrivacyApi,
+  PrivacyNetworkSettings,
+  PrivacyServicesSettings,
+  PrivacyWebsitesSettings,
+} from './privacy.ts';
+export type {
+  PacScript,
+  ProxyApi,
+  ProxyConfig,
+  ProxyErrorDetails,
+  ProxyMode,
+  ProxyRules,
+  ProxyScheme,
+  ProxyServer,
+} from './proxy.ts';
+export type {
+  DomainEncoding,
+  DomainOptions,
+  PublicSuffixApi,
+} from './public-suffix.ts';
+export type {
+  ChromeSetting,
+  ChromeSettingChangeDetails,
+  ChromeSettingClearDetails,
+  ChromeSettingGetDetails,
+  ChromeSettingGetResult,
+  ChromeSettingScope,
+  ChromeSettingSetDetails,
+  LevelOfControl,
+} from './types.ts';
+export type {
+  DefaultSuggestResult,
+  DescriptionStyleType,
+  OmniboxApi,
+  OnInputEnteredDisposition,
+  SuggestCallback,
+  SuggestResult,
+} from './omnibox.ts';
+export type {
+  SearchApi,
+  SearchDisposition,
+  SearchQueryInfo,
+} from './search.ts';
+export type {
+  CloseOptions as SidePanelCloseOptions,
+  GetPanelOptions as SidePanelGetOptions,
+  OpenOptions as SidePanelOpenOptions,
+  PanelBehavior,
+  PanelClosedInfo,
+  PanelLayout,
+  PanelOpenedInfo,
+  PanelOptions,
+  Side,
+  SidePanel,
+  SidePanelApi,
+} from './side-panel.ts';
+export type {
+  TabGroup,
+  TabGroupColor,
+  TabGroupsApi,
+  TabGroupMoveProperties,
+  TabGroupQueryInfo,
+  TabGroupUpdateProperties,
+} from './tab-groups.ts';
+export type {
+  MostVisitedURL,
+  TopSitesApi,
+} from './top-sites.ts';
+export type {
+  ExecutionWorld as UserScriptExecutionWorld,
+  InjectionResult as UserScriptInjectionResult,
+  InjectionTarget as UserScriptInjectionTarget,
+  RegisteredUserScript,
+  ScriptSource,
+  UserScriptFilter,
+  UserScriptInjection,
+  UserScriptsApi,
+  UserScriptRunAt,
+  WorldProperties,
+} from './user-scripts.ts';

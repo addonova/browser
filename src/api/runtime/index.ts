@@ -1,11 +1,14 @@
 import type { BrowserAdapter } from '../../adapters/types.ts';
 import type {
   ConnectInfo,
+  DirectoryEntry,
   ExtensionContext,
   ExtensionContextFilter,
   Manifest,
   MessageOptions,
+  PlatformInfo,
   Port,
+  RequestUpdateCheckResult,
   RuntimeApi,
   RuntimeLastError,
 } from '../../types/runtime.ts';
@@ -108,15 +111,112 @@ export function createRuntimeApi(adapter: BrowserAdapter): RuntimeApi {
         ? callSync<Port>(adapter, ['runtime', 'connect'])
         : callSync<Port>(adapter, ['runtime', 'connect'], first);
     },
+    connectNative(application: string): Port {
+      return callSync<Port>(adapter, ['runtime', 'connectNative'], application);
+    },
+    getBackgroundPage(): Promise<Window | undefined> {
+      return callAsync<Window | undefined>(
+        adapter,
+        ['runtime', 'getBackgroundPage'],
+      );
+    },
+    getPackageDirectoryEntry(): Promise<DirectoryEntry> {
+      return callAsync<DirectoryEntry>(
+        adapter,
+        ['runtime', 'getPackageDirectoryEntry'],
+      );
+    },
+    getPlatformInfo(): Promise<PlatformInfo> {
+      return callAsync<PlatformInfo>(adapter, [
+        'runtime',
+        'getPlatformInfo',
+      ]);
+    },
+    getVersion(): string {
+      return callSync<string>(adapter, ['runtime', 'getVersion']);
+    },
+    openOptionsPage(): Promise<void> {
+      return callAsync<void>(adapter, ['runtime', 'openOptionsPage']);
+    },
+    reload(): void {
+      return callSync<void>(adapter, ['runtime', 'reload']);
+    },
+    requestUpdateCheck(): Promise<RequestUpdateCheckResult> {
+      return callAsync<RequestUpdateCheckResult>(adapter, [
+        'runtime',
+        'requestUpdateCheck',
+      ]);
+    },
+    restart(): void {
+      return callSync<void>(adapter, ['runtime', 'restart']);
+    },
+    restartAfterDelay(seconds: number): Promise<void> {
+      return callAsync<void>(
+        adapter,
+        ['runtime', 'restartAfterDelay'],
+        seconds,
+      );
+    },
+    sendNativeMessage<T = unknown>(
+      application: string,
+      message: object,
+    ): Promise<T> {
+      return callAsync<T>(
+        adapter,
+        ['runtime', 'sendNativeMessage'],
+        application,
+        message,
+      );
+    },
+    get onBrowserUpdateAvailable() {
+      return requireEvent<
+        RuntimeApi['onBrowserUpdateAvailable']
+      >(adapter, ['runtime', 'onBrowserUpdateAvailable']);
+    },
+    get onConnect() {
+      return requireEvent<
+        RuntimeApi['onConnect']
+      >(adapter, ['runtime', 'onConnect']);
+    },
+    get onConnectExternal() {
+      return requireEvent<
+        RuntimeApi['onConnectExternal']
+      >(adapter, ['runtime', 'onConnectExternal']);
+    },
+    get onConnectNative() {
+      return requireEvent<
+        RuntimeApi['onConnectNative']
+      >(adapter, ['runtime', 'onConnectNative']);
+    },
+    get onEnabled() {
+      return requireEvent<
+        RuntimeApi['onEnabled']
+      >(adapter, ['runtime', 'onEnabled']);
+    },
+    get onExtensionLoaded() {
+      return requireEvent<
+        RuntimeApi['onExtensionLoaded']
+      >(adapter, ['runtime', 'onExtensionLoaded']);
+    },
     get onMessage() {
       return requireEvent<
         RuntimeApi['onMessage']
       >(adapter, ['runtime', 'onMessage']);
     },
+    get onMessageExternal() {
+      return requireEvent<
+        RuntimeApi['onMessageExternal']
+      >(adapter, ['runtime', 'onMessageExternal']);
+    },
     get onInstalled() {
       return requireEvent<
         RuntimeApi['onInstalled']
       >(adapter, ['runtime', 'onInstalled']);
+    },
+    get onRestartRequired() {
+      return requireEvent<
+        RuntimeApi['onRestartRequired']
+      >(adapter, ['runtime', 'onRestartRequired']);
     },
     get onStartup() {
       return requireEvent<
@@ -128,6 +228,26 @@ export function createRuntimeApi(adapter: BrowserAdapter): RuntimeApi {
         RuntimeApi['onSuspend']
       >(adapter, ['runtime', 'onSuspend']);
     },
+    get onSuspendCanceled() {
+      return requireEvent<
+        RuntimeApi['onSuspendCanceled']
+      >(adapter, ['runtime', 'onSuspendCanceled']);
+    },
+    get onUpdateAvailable() {
+      return requireEvent<
+        RuntimeApi['onUpdateAvailable']
+      >(adapter, ['runtime', 'onUpdateAvailable']);
+    },
+    get onUserScriptConnect() {
+      return requireEvent<
+        RuntimeApi['onUserScriptConnect']
+      >(adapter, ['runtime', 'onUserScriptConnect']);
+    },
+    get onUserScriptMessage() {
+      return requireEvent<
+        RuntimeApi['onUserScriptMessage']
+      >(adapter, ['runtime', 'onUserScriptMessage']);
+    },
   };
 }
 
@@ -136,15 +256,27 @@ export type {
   ConnectInfo,
   ContextFilter,
   ContextType,
+  DirectoryEntry,
   ExtensionContext,
   ExtensionContextFilter,
   ExtensionContextType,
+  ExtensionLoadDetails,
   InstallDetails,
   Manifest,
   MessageOptions,
   MessageSender,
+  OnInstalledReason,
+  OnLoadedReason,
+  OnRestartRequiredReason,
+  PlatformArch,
+  PlatformInfo,
+  PlatformNaclArch,
+  PlatformOs,
   Port,
+  RequestUpdateCheckResult,
+  RequestUpdateCheckStatus,
   RuntimeApi,
   RuntimeLastError,
   SendResponse,
+  UpdateAvailableDetails,
 } from '../../types/runtime.ts';

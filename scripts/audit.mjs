@@ -1,8 +1,9 @@
 import { build, stop } from 'guchho';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-import { auditExtension } from '../dist/audit/index.js';
+import { auditExtension, auditSourceBypasses } from '../dist/audit/index.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fixtures = path.join(root, 'tests/build/fixtures');
@@ -68,7 +69,39 @@ function text(result) {
   return file.text;
 }
 
+function sourceFiles(directory) {
+  return readdirSync(directory).flatMap((entry) => {
+    const fullPath = path.join(directory, entry);
+
+    if (statSync(fullPath).isDirectory()) {
+      return sourceFiles(fullPath);
+    }
+
+    return fullPath.endsWith('.ts') ? [fullPath] : [];
+  });
+}
+
 let failed = false;
+
+const sourceAudit = auditSourceBypasses(
+  sourceFiles(path.join(root, 'src')).map((file) => ({
+    path: path.relative(root, file).replace(/\\/g, '/'),
+    content: readFileSync(file, 'utf8'),
+  })),
+);
+
+if (sourceAudit.ok) {
+  console.log(`[source] ok (${sourceAudit.findings.length} findings)`);
+} else {
+  failed = true;
+  console.error('[source] failed');
+
+  for (const finding of sourceAudit.findings) {
+    console.error(
+      `  - ${finding.severity} ${finding.code}: ${finding.message}`,
+    );
+  }
+}
 
 try {
   for (const target of TARGETS) {

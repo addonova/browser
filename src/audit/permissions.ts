@@ -8,6 +8,7 @@ export type PermissionSupport = 'supported' | 'conditional' | 'unsupported';
 export interface PermissionDefinition {
   readonly permission: string;
   readonly namespaces: readonly string[];
+  readonly aliases?: readonly string[];
   readonly requiresHost?: boolean;
   readonly activeTabSatisfies?: boolean;
 }
@@ -45,6 +46,29 @@ export const PERMISSION_DEFINITIONS: readonly PermissionDefinition[] = [
   { permission: 'management', namespaces: ['management'] },
   { permission: 'offscreen', namespaces: ['offscreen'] },
   { permission: 'tabCapture', namespaces: ['tabCapture'] },
+  { permission: 'browsingData', namespaces: ['browsingData'] },
+  { permission: 'history', namespaces: ['history'] },
+  { permission: 'idle', namespaces: ['idle'] },
+  { permission: 'identity', namespaces: ['identity'] },
+  { permission: 'search', namespaces: ['search'] },
+  { permission: 'sidePanel', namespaces: ['sidePanel'] },
+  { permission: 'tabGroups', namespaces: ['tabGroups'] },
+  { permission: 'topSites', namespaces: ['topSites'] },
+  {
+    permission: 'declarativeNetRequest',
+    namespaces: ['declarativeNetRequest'],
+    aliases: ['declarativeNetRequestWithHostAccess'],
+  },
+  { permission: 'declarativeNetRequestFeedback', namespaces: [] },
+  {
+    permission: 'userScripts',
+    namespaces: ['userScripts'],
+    requiresHost: true,
+  },
+  { permission: 'dns', namespaces: ['dns'] },
+  { permission: 'privacy', namespaces: ['privacy'] },
+  { permission: 'proxy', namespaces: ['proxy'] },
+  { permission: 'publicSuffix', namespaces: ['publicSuffix'] },
 ];
 
 const BY_PERMISSION: ReadonlyMap<string, PermissionDefinition> = new Map(

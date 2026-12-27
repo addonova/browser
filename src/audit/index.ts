@@ -37,3 +37,16 @@ export type {
   AuditResult,
   AuditSeverity,
 } from './engine.ts';
+
+export {
+  DEFAULT_BYPASS_ALLOWLIST,
+  auditSourceBypasses,
+  isAllowedBypassPath,
+} from './bypass.ts';
+export type {
+  BypassFinding,
+  BypassFindingCode,
+  BypassOptions,
+  BypassResult,
+  SourceFile,
+} from './bypass.ts';

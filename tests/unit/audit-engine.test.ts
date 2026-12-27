@@ -1,6 +1,10 @@
 import { describe, expect, it } from '@guchho/test';
 
-import { auditExtension } from '../../src/audit/index.ts';
+import {
+  auditExtension,
+  auditSourceBypasses,
+  isAllowedBypassPath,
+} from '../../src/audit/index.ts';
 
 describe('permission audit engine', () => {
   it('accepts a declared permission with a static target reference', () => {
@@ -150,5 +154,59 @@ describe('permission audit engine', () => {
     expect(result.findings).toEqual([
       expect.objectContaining({ code: 'DYNAMIC_PERMISSION_USAGE' }),
     ]);
+  });
+});
+
+describe('source bypass audit', () => {
+  it('allows explicitly allowlisted native namespace files', () => {
+    expect(isAllowedBypassPath('src/api/native-namespaces.ts')).toBe(true);
+    expect(isAllowedBypassPath('src/api/storage/native.ts')).toBe(true);
+    expect(isAllowedBypassPath('src/api/runtime/index.ts')).toBe(false);
+
+    const result = auditSourceBypasses([
+      {
+        path: 'src/api/native-namespaces.ts',
+        content: 'const api = chrome.tabs;',
+      },
+    ]);
+
+    expect(result.ok).toBe(true);
+    expect(result.findings).toEqual([]);
+    expect(result.allowedFiles).toEqual(['src/api/native-namespaces.ts']);
+  });
+
+  it('flags direct global references outside the allowlist', () => {
+    const result = auditSourceBypasses([
+      {
+        path: 'src/i18n/index.ts',
+        content: 'const api = chrome.i18n;\nconst alt = browser["storage"];',
+      },
+    ]);
+
+    expect(result.ok).toBe(false);
+    expect(result.findings).toEqual([
+      expect.objectContaining({
+        code: 'DIRECT_GLOBAL_BYPASS',
+        api: 'chrome',
+        namespace: 'i18n',
+      }),
+      expect.objectContaining({
+        code: 'DIRECT_GLOBAL_BYPASS',
+        api: 'browser',
+        namespace: 'storage',
+      }),
+    ]);
+  });
+
+  it('ignores comments and strings when scanning source files', () => {
+    const result = auditSourceBypasses([
+      {
+        path: 'src/api/runtime/index.ts',
+        content: '// chrome.tabs.query()\nconst name = "browser.storage";',
+      },
+    ]);
+
+    expect(result.ok).toBe(true);
+    expect(result.findings).toEqual([]);
   });
 });

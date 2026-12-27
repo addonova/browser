@@ -2,6 +2,10 @@ import type {
   BrowserEvent,
   FilteredBrowserEvent,
 } from '../shared/events.ts';
+import type { DocumentLifecycle, FrameType } from './extension-types.ts';
+import type { UrlFilter } from './events.ts';
+
+export type { UrlFilter } from './events.ts';
 
 export type TransitionQualifier =
   | 'client_redirect'
@@ -23,63 +27,7 @@ export type TransitionType =
   | 'keyword_generated'
   | 'autoreload';
 
-export type DocumentLifecycle =
-  | 'pending_initialization'
-  | 'prerender'
-  | 'active'
-  | 'cached'
-  | 'pending_deletion'
-  | (string & {});
-
-export type FrameType =
-  | 'outermost_frame'
-  | 'fenced_frame'
-  | 'sub_frame'
-  | (string & {});
-
-export interface UrlFilter {
-  readonly hostContains?: string;
-  readonly hostEquals?: string;
-  readonly hostPrefix?: string;
-  readonly hostSuffix?: string;
-  readonly pathContains?: string;
-  readonly pathEquals?: string;
-  readonly pathPrefix?: string;
-  readonly pathSuffix?: string;
-  readonly queryContains?: string;
-  readonly queryEquals?: string;
-  readonly queryPrefix?: string;
-  readonly querySuffix?: string;
-  readonly urlContains?: string;
-  readonly urlEquals?: string;
-  readonly urlMatches?: string;
-  readonly originAndPathMatches?: string;
-  readonly urlPrefix?: string;
-  readonly urlSuffix?: string;
-  readonly schemes?: readonly string[];
-  readonly ports?: readonly (number | readonly number[])[];
-  readonly predecessorHostContains?: string;
-  readonly predecessorHostEquals?: string;
-  readonly predecessorHostPrefix?: string;
-  readonly predecessorHostSuffix?: string;
-  readonly predecessorUrlContains?: string;
-  readonly predecessorUrlEquals?: string;
-  readonly predecessorUrlMatches?: string;
-  readonly predecessorOriginAndPathMatches?: string;
-  readonly predecessorUrlPrefix?: string;
-  readonly predecessorUrlSuffix?: string;
-  readonly predecessorPathContains?: string;
-  readonly predecessorPathEquals?: string;
-  readonly predecessorPathPrefix?: string;
-  readonly predecessorPathSuffix?: string;
-  readonly predecessorQueryContains?: string;
-  readonly predecessorQueryEquals?: string;
-  readonly predecessorQueryPrefix?: string;
-  readonly predecessorQuerySuffix?: string;
-  readonly predecessorSchemes?: readonly string[];
-  readonly predecessorPorts?: readonly (number | readonly number[])[];
-  [key: string]: unknown;
-}
+export type { DocumentLifecycle, FrameType } from './extension-types.ts';
 
 export interface NavigationFilter {
   readonly url?: readonly UrlFilter[];

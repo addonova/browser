@@ -72,9 +72,96 @@ export interface ConnectInfo {
   readonly includeTlsChannelId?: boolean;
 }
 
+export type OnInstalledReason =
+  | 'install'
+  | 'update'
+  | 'chrome_update'
+  | 'shared_module_update'
+  | (string & {});
+
+export type OnLoadedReason =
+  | 'install'
+  | 'update'
+  | 'browser_update'
+  | 'enable'
+  | 'startup'
+  | 'reload'
+  | (string & {});
+
+export type OnRestartRequiredReason =
+  | 'app_update'
+  | 'os_update'
+  | 'periodic'
+  | (string & {});
+
+export type PlatformArch =
+  | 'arm'
+  | 'arm64'
+  | 'x86-32'
+  | 'x86-64'
+  | 'mips'
+  | 'mips64'
+  | 'riscv64'
+  | (string & {});
+
+export type PlatformNaclArch =
+  | 'arm'
+  | 'x86-32'
+  | 'x86-64'
+  | 'mips'
+  | 'mips64'
+  | (string & {});
+
+export type PlatformOs =
+  | 'mac'
+  | 'win'
+  | 'android'
+  | 'cros'
+  | 'linux'
+  | 'openbsd'
+  | (string & {});
+
+export type RequestUpdateCheckStatus =
+  | 'throttled'
+  | 'no_update'
+  | 'update_available'
+  | (string & {});
+
+export interface DirectoryEntry {
+  readonly isDirectory: boolean;
+  readonly isFile: boolean;
+  readonly name: string;
+  readonly fullPath: string;
+  readonly [key: string]: unknown;
+}
+
+export interface PlatformInfo {
+  readonly arch: PlatformArch;
+  readonly nacl_arch?: PlatformNaclArch;
+  readonly os: PlatformOs;
+  readonly [key: string]: unknown;
+}
+
+export interface RequestUpdateCheckResult {
+  readonly status: RequestUpdateCheckStatus;
+  readonly version?: string;
+  readonly [key: string]: unknown;
+}
+
+export interface UpdateAvailableDetails {
+  readonly version: string;
+  readonly [key: string]: unknown;
+}
+
+export interface ExtensionLoadDetails {
+  readonly reason: OnLoadedReason;
+  readonly previousVersion?: string;
+  readonly [key: string]: unknown;
+}
+
 export interface InstallDetails {
   readonly id?: string;
-  readonly reason: string;
+  readonly reason: OnInstalledReason;
   readonly previousVersion?: string;
   readonly temporary?: boolean;
 }
@@ -110,6 +197,28 @@ export interface RuntimeApi {
   ): Promise<T>;
   connect(extensionId: string, connectInfo?: ConnectInfo): Port;
   connect(connectInfo?: ConnectInfo): Port;
+  connectNative(application: string): Port;
+  getBackgroundPage(): Promise<Window | undefined>;
+  getPackageDirectoryEntry(): Promise<DirectoryEntry>;
+  getPlatformInfo(): Promise<PlatformInfo>;
+  getVersion(): string;
+  openOptionsPage(): Promise<void>;
+  reload(): void;
+  requestUpdateCheck(): Promise<RequestUpdateCheckResult>;
+  restart(): void;
+  restartAfterDelay(seconds: number): Promise<void>;
+  sendNativeMessage<T = unknown>(
+    application: string,
+    message: object,
+  ): Promise<T>;
+  readonly onBrowserUpdateAvailable: BrowserEvent<() => void>;
+  readonly onConnect: BrowserEvent<(port: Port) => void>;
+  readonly onConnectExternal: BrowserEvent<(port: Port) => void>;
+  readonly onConnectNative: BrowserEvent<(port: Port) => void>;
+  readonly onEnabled: BrowserEvent<() => void>;
+  readonly onExtensionLoaded: BrowserEvent<
+    (details: ExtensionLoadDetails) => void
+  >;
   readonly onMessage: BrowserEvent<
     (
       message: unknown,
@@ -117,7 +226,29 @@ export interface RuntimeApi {
       sendResponse: SendResponse,
     ) => boolean | Promise<unknown> | void
   >;
+  readonly onMessageExternal: BrowserEvent<
+    (
+      message: unknown,
+      sender: MessageSender,
+      sendResponse: SendResponse,
+    ) => boolean | Promise<unknown> | void
+  >;
   readonly onInstalled: BrowserEvent<(details: InstallDetails) => void>;
+  readonly onRestartRequired: BrowserEvent<
+    (reason: OnRestartRequiredReason) => void
+  >;
   readonly onStartup: BrowserEvent<() => void>;
   readonly onSuspend: BrowserEvent<() => void>;
+  readonly onSuspendCanceled: BrowserEvent<() => void>;
+  readonly onUpdateAvailable: BrowserEvent<
+    (details: UpdateAvailableDetails) => void
+  >;
+  readonly onUserScriptConnect: BrowserEvent<(port: Port) => void>;
+  readonly onUserScriptMessage: BrowserEvent<
+    (
+      message: unknown,
+      sender: MessageSender,
+      sendResponse: SendResponse,
+    ) => boolean | void
+  >;
 }

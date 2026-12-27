@@ -287,4 +287,144 @@ describe('runtime module', () => {
       ['other-id'],
     ]);
   });
+
+  it('forwards added lifecycle, platform, and native messaging methods', async () => {
+    const calls: unknown[][] = [];
+    const port = {
+      name: 'native-app',
+      postMessage() {},
+      disconnect() {},
+      onMessage: createEvent(),
+      onDisconnect: createEvent(),
+    };
+    const platformInfo = { arch: 'x86-64', os: 'win' };
+    const api = {
+      runtime: {
+        connectNative: (...args: unknown[]) => {
+          calls.push(['connectNative', ...args]);
+          return port;
+        },
+        getBackgroundPage: (callback: (value: unknown) => void) => {
+          calls.push(['getBackgroundPage']);
+          callback(undefined);
+        },
+        getPackageDirectoryEntry: (
+          callback: (value: unknown) => void,
+        ) => {
+          calls.push(['getPackageDirectoryEntry']);
+          callback({ name: 'package' });
+        },
+        getPlatformInfo: (callback: (value: unknown) => void) => {
+          calls.push(['getPlatformInfo']);
+          callback(platformInfo);
+        },
+        getVersion: () => {
+          calls.push(['getVersion']);
+          return '1.2.3';
+        },
+        openOptionsPage: (callback: () => void) => {
+          calls.push(['openOptionsPage']);
+          callback();
+        },
+        reload: () => {
+          calls.push(['reload']);
+        },
+        requestUpdateCheck: (callback: (value: unknown) => void) => {
+          calls.push(['requestUpdateCheck']);
+          callback({ status: 'no_update' });
+        },
+        restart: () => {
+          calls.push(['restart']);
+        },
+        restartAfterDelay: (
+          seconds: number,
+          callback: () => void,
+        ) => {
+          calls.push(['restartAfterDelay', seconds]);
+          callback();
+        },
+        sendNativeMessage: (
+          application: string,
+          message: object,
+          callback: (value: unknown) => void,
+        ) => {
+          calls.push(['sendNativeMessage', application, message]);
+          callback({ ok: true });
+        },
+      },
+    };
+    const runtime = createRuntimeApi(
+      createChromeAdapter({ api, manifestVersion: 3 }),
+    );
+
+    expect(runtime.connectNative('native-app')).toBe(port);
+    await expect(runtime.getBackgroundPage()).resolves.toBeUndefined();
+    await expect(runtime.getPackageDirectoryEntry()).resolves.toEqual({
+      name: 'package',
+    });
+    await expect(runtime.getPlatformInfo()).resolves.toEqual(platformInfo);
+    expect(runtime.getVersion()).toBe('1.2.3');
+    await expect(runtime.openOptionsPage()).resolves.toBeUndefined();
+    runtime.reload();
+    await expect(runtime.requestUpdateCheck()).resolves.toEqual({
+      status: 'no_update',
+    });
+    runtime.restart();
+    await expect(runtime.restartAfterDelay(30)).resolves.toBeUndefined();
+    await expect(
+      runtime.sendNativeMessage('native-app', { ping: true }),
+    ).resolves.toEqual({ ok: true });
+
+    expect(calls).toEqual([
+      ['connectNative', 'native-app'],
+      ['getBackgroundPage'],
+      ['getPackageDirectoryEntry'],
+      ['getPlatformInfo'],
+      ['getVersion'],
+      ['openOptionsPage'],
+      ['reload'],
+      ['requestUpdateCheck'],
+      ['restart'],
+      ['restartAfterDelay', 30],
+      ['sendNativeMessage', 'native-app', { ping: true }],
+    ]);
+  });
+
+  it('passes added runtime events through unchanged', () => {
+    const events = {
+      onBrowserUpdateAvailable: createEvent(),
+      onConnect: createEvent(),
+      onConnectExternal: createEvent(),
+      onConnectNative: createEvent(),
+      onEnabled: createEvent(),
+      onExtensionLoaded: createEvent(),
+      onMessageExternal: createEvent(),
+      onRestartRequired: createEvent(),
+      onSuspendCanceled: createEvent(),
+      onUpdateAvailable: createEvent(),
+      onUserScriptConnect: createEvent(),
+      onUserScriptMessage: createEvent(),
+    };
+    const runtime = createRuntimeApi(
+      createFirefoxAdapter({
+        api: { runtime: events },
+        manifestVersion: 3,
+      }),
+    );
+
+    expect(runtime.onBrowserUpdateAvailable).toBe(
+      events.onBrowserUpdateAvailable,
+    );
+    expect(runtime.onConnect).toBe(events.onConnect);
+    expect(runtime.onConnectExternal).toBe(events.onConnectExternal);
+    expect(runtime.onConnectNative).toBe(events.onConnectNative);
+    expect(runtime.onEnabled).toBe(events.onEnabled);
+    expect(runtime.onExtensionLoaded).toBe(events.onExtensionLoaded);
+    expect(runtime.onMessageExternal).toBe(events.onMessageExternal);
+    expect(runtime.onRestartRequired).toBe(events.onRestartRequired);
+    expect(runtime.onSuspendCanceled).toBe(events.onSuspendCanceled);
+    expect(runtime.onUpdateAvailable).toBe(events.onUpdateAvailable);
+    expect(runtime.onUserScriptConnect).toBe(events.onUserScriptConnect);
+    expect(runtime.onUserScriptMessage).toBe(events.onUserScriptMessage);
+  });
 });

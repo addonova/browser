@@ -60,6 +60,26 @@ export interface FakeRuntime {
     callback?: (response: T) => void,
   ): Promise<T>;
   connect(connectInfo?: { readonly name?: string }): FakePort;
+  connectNative(application: string): FakePort;
+  getBackgroundPage(): Promise<unknown>;
+  getPackageDirectoryEntry(): Promise<unknown>;
+  getPlatformInfo(): Promise<Record<string, unknown>>;
+  getVersion(): string;
+  openOptionsPage(): Promise<void>;
+  reload(): void;
+  requestUpdateCheck(): Promise<Record<string, unknown>>;
+  restart(): void;
+  restartAfterDelay(seconds: number): Promise<void>;
+  sendNativeMessage<T = unknown>(
+    application: string,
+    message: object,
+  ): Promise<T>;
+  readonly onBrowserUpdateAvailable: FakeEvent<[]>;
+  readonly onConnect: FakeEvent<[port: FakePort]>;
+  readonly onConnectExternal: FakeEvent<[port: FakePort]>;
+  readonly onConnectNative: FakeEvent<[port: FakePort]>;
+  readonly onEnabled: FakeEvent<[]>;
+  readonly onExtensionLoaded: FakeEvent<[details: Record<string, unknown>]>;
   readonly onMessage: FakeEvent<
     [
       message: unknown,
@@ -67,9 +87,29 @@ export interface FakeRuntime {
       sendResponse: SendResponse,
     ]
   >;
+  readonly onMessageExternal: FakeEvent<
+    [
+      message: unknown,
+      sender: MessageSender,
+      sendResponse: SendResponse,
+    ]
+  >;
   readonly onInstalled: FakeEvent<[details: Record<string, unknown>]>;
+  readonly onRestartRequired: FakeEvent<[reason: string]>;
   readonly onStartup: FakeEvent<[]>;
   readonly onSuspend: FakeEvent<[]>;
+  readonly onSuspendCanceled: FakeEvent<[]>;
+  readonly onUpdateAvailable: FakeEvent<
+    [details: Record<string, unknown>]
+  >;
+  readonly onUserScriptConnect: FakeEvent<[port: FakePort]>;
+  readonly onUserScriptMessage: FakeEvent<
+    [
+      message: unknown,
+      sender: MessageSender,
+      sendResponse: SendResponse,
+    ]
+  >;
 }
 
 export interface FakePort {
@@ -312,6 +352,23 @@ export interface FakeBrowser {
   readonly bookmarks: Record<string, unknown>;
   readonly webNavigation: Record<string, unknown>;
   readonly webRequest: Record<string, unknown>;
+  readonly browsingData: Record<string, unknown>;
+  readonly declarativeNetRequest: Record<string, unknown>;
+  readonly history: Record<string, unknown>;
+  readonly idle: Record<string, unknown>;
+  readonly identity: Record<string, unknown>;
+  readonly omnibox: Record<string, unknown>;
+  readonly search: Record<string, unknown>;
+  readonly sidePanel: Record<string, unknown>;
+  readonly tabGroups: Record<string, unknown>;
+  readonly topSites: Record<string, unknown>;
+  readonly userScripts: Record<string, unknown>;
+  readonly dns: Record<string, unknown>;
+  readonly dom: Record<string, unknown>;
+  readonly extension: Record<string, unknown>;
+  readonly privacy: Record<string, unknown>;
+  readonly proxy: Record<string, unknown>;
+  readonly publicSuffix: Record<string, unknown>;
   readonly contexts: ExtensionContext[];
   reset(): void;
 }
@@ -418,6 +475,12 @@ export function createFakeBrowser(
     }
   }
 
+  const onBrowserUpdateAvailable = event<[]>();
+  const onConnect = event<[port: FakePort]>();
+  const onConnectExternal = event<[port: FakePort]>();
+  const onConnectNative = event<[port: FakePort]>();
+  const onEnabled = event<[]>();
+  const onExtensionLoaded = event<[details: Record<string, unknown>]>();
   const onMessage = event<
     [
       message: unknown,
@@ -425,9 +488,27 @@ export function createFakeBrowser(
       sendResponse: SendResponse,
     ]
   >();
+  const onMessageExternal = event<
+    [
+      message: unknown,
+      sender: MessageSender,
+      sendResponse: SendResponse,
+    ]
+  >();
   const onInstalled = event<[details: Record<string, unknown>]>();
+  const onRestartRequired = event<[reason: string]>();
   const onStartup = event<[]>();
   const onSuspend = event<[]>();
+  const onSuspendCanceled = event<[]>();
+  const onUpdateAvailable = event<[details: Record<string, unknown>]>();
+  const onUserScriptConnect = event<[port: FakePort]>();
+  const onUserScriptMessage = event<
+    [
+      message: unknown,
+      sender: MessageSender,
+      sendResponse: SendResponse,
+    ]
+  >();
   const storageOnChanged = event<
     [changes: StorageChanges, areaName: StorageAreaName]
   >();
@@ -462,6 +543,30 @@ export function createFakeBrowser(
   const cookiesOnChanged = event<[change: Record<string, unknown>]>();
   const downloadsOnChanged = event<[item: Record<string, unknown>]>();
   const sessionsOnChanged = event<[]>();
+  const idleOnStateChanged = event<[state: string]>();
+  const historyOnVisited = event<[result: Record<string, unknown>]>();
+  const historyOnVisitRemoved = event<[
+    removed: Record<string, unknown>,
+  ]>();
+  const declarativeNetRequestOnRuleMatchedDebug = event<
+    [info: Record<string, unknown>]
+  >();
+  const identityOnSignInChanged = event<
+    [account: Record<string, unknown>, signedIn: boolean]
+  >();
+  const sidePanelOnClosed = event<[info: Record<string, unknown>]>();
+  const sidePanelOnOpened = event<[info: Record<string, unknown>]>();
+  const tabGroupsOnCreated = event<[group: Record<string, unknown>]>();
+  const tabGroupsOnMoved = event<[group: Record<string, unknown>]>();
+  const tabGroupsOnRemoved = event<[group: Record<string, unknown>]>();
+  const tabGroupsOnUpdated = event<[group: Record<string, unknown>]>();
+  const omniboxOnDeleteSuggestion = event<[text: string]>();
+  const omniboxOnInputCancelled = event<[]>();
+  const omniboxOnInputChanged = event<
+    [text: string, suggest: (results: readonly Record<string, unknown>[]) => void]
+  >();
+  const omniboxOnInputEntered = event<[text: string, disposition: string]>();
+  const omniboxOnInputStarted = event<[]>();
 
   const defaultSender: MessageSender = {
     id,
@@ -525,10 +630,67 @@ export function createFakeBrowser(
 
       return port;
     },
+    connectNative(application: string): FakePort {
+      const portOnMessage = createFakeEvent<
+        [message: unknown, port: FakePort]
+      >();
+      const portOnDisconnect = createFakeEvent<[port: FakePort]>();
+      return {
+        name: application,
+        postMessage() {},
+        disconnect() {},
+        onMessage: portOnMessage,
+        onDisconnect: portOnDisconnect,
+      };
+    },
+    getBackgroundPage(): Promise<unknown> {
+      return Promise.resolve(undefined);
+    },
+    getPackageDirectoryEntry(): Promise<unknown> {
+      return Promise.resolve(undefined);
+    },
+    getPlatformInfo(): Promise<Record<string, unknown>> {
+      return Promise.resolve({
+        arch: 'x86-64',
+        os: target === 'firefox' ? 'linux' : 'win',
+      });
+    },
+    getVersion(): string {
+      return typeof manifest.version === 'string' ? manifest.version : '';
+    },
+    openOptionsPage(): Promise<void> {
+      return Promise.resolve();
+    },
+    reload(): void {},
+    requestUpdateCheck(): Promise<Record<string, unknown>> {
+      return Promise.resolve({ status: 'no_update' });
+    },
+    restart(): void {},
+    restartAfterDelay(_seconds: number): Promise<void> {
+      return Promise.resolve();
+    },
+    sendNativeMessage<T = unknown>(
+      _application: string,
+      _message: object,
+    ): Promise<T> {
+      return Promise.resolve(undefined as T);
+    },
+    onBrowserUpdateAvailable,
+    onConnect,
+    onConnectExternal,
+    onConnectNative,
+    onEnabled,
+    onExtensionLoaded,
     onMessage,
+    onMessageExternal,
     onInstalled,
+    onRestartRequired,
     onStartup,
     onSuspend,
+    onSuspendCanceled,
+    onUpdateAvailable,
+    onUserScriptConnect,
+    onUserScriptMessage,
   };
 
   function dispatchMessage(message: unknown): Promise<unknown> {
@@ -1289,6 +1451,233 @@ export function createFakeBrowser(
     onErrorOccurred: event<[details: Record<string, unknown>]>(),
   };
 
+  const resolveAsync = <Result>(value: Result) => {
+    return (...args: unknown[]): Promise<Result> => {
+      const callback = takeCallback(args);
+      deliver(callback, value);
+
+      return Promise.resolve(value);
+    };
+  };
+
+  const browsingDataRemovalMethods = [
+    'removeAppcache',
+    'removeCache',
+    'removeCacheStorage',
+    'removeCookies',
+    'removeDownloads',
+    'removeFileSystems',
+    'removeFormData',
+    'removeHistory',
+    'removeIndexedDB',
+    'removeLocalStorage',
+    'removePasswords',
+    'removePluginData',
+    'removeServiceWorkers',
+    'removeWebSQL',
+  ] as const;
+
+  const browsingData = {
+    remove: resolveAsync<void>(undefined),
+    settings: resolveAsync({
+      dataToRemove: {} as Record<string, unknown>,
+      options: {} as Record<string, unknown>,
+    }),
+    ...Object.fromEntries(
+      browsingDataRemovalMethods.map((method) => [
+        method,
+        resolveAsync<void>(undefined),
+      ]),
+    ),
+  };
+
+  const declarativeNetRequest = {
+    DYNAMIC_RULESET_ID: '_dynamic',
+    GETMATCHEDRULES_QUOTA_INTERVAL: 10,
+    GUARANTEED_MINIMUM_STATIC_RULES: 30000,
+    MAX_GETMATCHEDRULES_CALLS_PER_INTERVAL: 20,
+    MAX_NUMBER_OF_DYNAMIC_RULES: 30000,
+    MAX_NUMBER_OF_ENABLED_STATIC_RULESETS: 50,
+    MAX_NUMBER_OF_REGEX_RULES: 1000,
+    MAX_NUMBER_OF_SESSION_RULES: 5000,
+    MAX_NUMBER_OF_STATIC_RULESETS: 100,
+    MAX_NUMBER_OF_UNSAFE_DYNAMIC_RULES: 5000,
+    MAX_NUMBER_OF_UNSAFE_SESSION_RULES: 5000,
+    SESSION_RULESET_ID: '_session',
+    getAvailableStaticRuleCount: resolveAsync(30000),
+    getDisabledRuleIds: resolveAsync<number[]>([]),
+    getDynamicRules: resolveAsync<unknown[]>([]),
+    getEnabledRulesets: resolveAsync<string[]>([]),
+    getMatchedRules: resolveAsync({ rulesMatchedInfo: [] }),
+    getSessionRules: resolveAsync<unknown[]>([]),
+    isRegexSupported: resolveAsync({ isSupported: true }),
+    setExtensionActionOptions: resolveAsync<void>(undefined),
+    testMatchOutcome: resolveAsync({ matchedRules: [] }),
+    updateDynamicRules: resolveAsync<void>(undefined),
+    updateEnabledRulesets: resolveAsync<void>(undefined),
+    updateSessionRules: resolveAsync<void>(undefined),
+    updateStaticRules: resolveAsync<void>(undefined),
+    onRuleMatchedDebug: declarativeNetRequestOnRuleMatchedDebug,
+  };
+
+  const history = {
+    addUrl: resolveAsync<void>(undefined),
+    deleteAll: resolveAsync<void>(undefined),
+    deleteRange: resolveAsync<void>(undefined),
+    deleteUrl: resolveAsync<void>(undefined),
+    getVisits: resolveAsync<unknown[]>([]),
+    search: resolveAsync<unknown[]>([]),
+    onVisited: historyOnVisited,
+    onVisitRemoved: historyOnVisitRemoved,
+  };
+
+  const idle = {
+    getAutoLockDelay: resolveAsync(0),
+    queryState: resolveAsync('active'),
+    setDetectionInterval(...args: unknown[]): void {
+      takeCallback(args);
+    },
+    onStateChanged: idleOnStateChanged,
+  };
+
+  const omnibox = {
+    setDefaultSuggestion: resolveAsync<void>(undefined),
+    onDeleteSuggestion: omniboxOnDeleteSuggestion,
+    onInputCancelled: omniboxOnInputCancelled,
+    onInputChanged: omniboxOnInputChanged,
+    onInputEntered: omniboxOnInputEntered,
+    onInputStarted: omniboxOnInputStarted,
+  };
+
+  const identity = {
+    clearAllCachedAuthTokens: resolveAsync<void>(undefined),
+    getAccounts: resolveAsync<unknown[]>([]),
+    getAuthToken: resolveAsync({} as Record<string, unknown>),
+    getProfileUserInfo: resolveAsync({
+      email: '',
+      id: '',
+    }),
+    getRedirectURL: (path?: string) =>
+      `https://extension.chromiumapp.org/${path ?? ''}`,
+    launchWebAuthFlow: resolveAsync<string | undefined>(undefined),
+    removeCachedAuthToken: resolveAsync<void>(undefined),
+    onSignInChanged: identityOnSignInChanged,
+  };
+
+  const search = {
+    query: resolveAsync<void>(undefined),
+  };
+
+  const sidePanel = {
+    close: resolveAsync<void>(undefined),
+    getLayout: resolveAsync({ side: 'right' }),
+    getOptions: resolveAsync({} as Record<string, unknown>),
+    getPanelBehavior: resolveAsync({} as Record<string, unknown>),
+    open: resolveAsync<void>(undefined),
+    setOptions: resolveAsync<void>(undefined),
+    setPanelBehavior: resolveAsync<void>(undefined),
+    onClosed: sidePanelOnClosed,
+    onOpened: sidePanelOnOpened,
+  };
+
+  const tabGroups = {
+    TAB_GROUP_ID_NONE: -1,
+    get: resolveAsync<Record<string, unknown>>({}),
+    move: resolveAsync<Record<string, unknown> | undefined>(undefined),
+    query: resolveAsync<unknown[]>([]),
+    update: resolveAsync<Record<string, unknown> | undefined>(undefined),
+    onCreated: tabGroupsOnCreated,
+    onMoved: tabGroupsOnMoved,
+    onRemoved: tabGroupsOnRemoved,
+    onUpdated: tabGroupsOnUpdated,
+  };
+
+  const topSites = {
+    get: resolveAsync<unknown[]>([]),
+  };
+
+  const userScripts = {
+    configureWorld: resolveAsync<void>(undefined),
+    execute: resolveAsync<unknown[]>([]),
+    getScripts: resolveAsync<unknown[]>([]),
+    getWorldConfigurations: resolveAsync<unknown[]>([]),
+    register: resolveAsync<void>(undefined),
+    resetWorldConfiguration: resolveAsync<void>(undefined),
+    unregister: resolveAsync<void>(undefined),
+    update: resolveAsync<void>(undefined),
+  };
+
+  const chromeSetting = <Value>(value: Value) => ({
+    clear: resolveAsync<void>(undefined),
+    get: resolveAsync({
+      value,
+      levelOfControl: 'controllable_by_this_extension',
+    }),
+    set: resolveAsync<void>(undefined),
+    onChange: event<[details: Record<string, unknown>]>(),
+  });
+
+  const dns = {
+    resolve: resolveAsync({
+      resultCode: 0,
+      address: '127.0.0.1',
+      addresses: ['127.0.0.1'],
+    }),
+  };
+
+  const dom = {
+    openOrClosedShadowRoot: () => null,
+  };
+
+  const extension = {
+    inIncognitoContext: false,
+    getBackgroundPage: () => undefined,
+    getViews: () => [],
+    isAllowedFileSchemeAccess: resolveAsync(false),
+    isAllowedIncognitoAccess: resolveAsync(false),
+    setUpdateUrlData: () => undefined,
+  };
+
+  const privacy = {
+    network: {
+      networkPredictionEnabled: chromeSetting(true),
+      webRTCIPHandlingPolicy: chromeSetting('default'),
+    },
+    services: {
+      alternateErrorPagesEnabled: chromeSetting(true),
+      autofillAddressEnabled: chromeSetting(true),
+      autofillCreditCardEnabled: chromeSetting(true),
+      autofillEnabled: chromeSetting(true),
+      passwordSavingEnabled: chromeSetting(true),
+      safeBrowsingEnabled: chromeSetting(true),
+      safeBrowsingExtendedReportingEnabled: chromeSetting(false),
+      searchSuggestEnabled: chromeSetting(true),
+      spellingServiceEnabled: chromeSetting(false),
+      translationServiceEnabled: chromeSetting(true),
+    },
+    websites: {
+      adMeasurementEnabled: chromeSetting(true),
+      doNotTrackEnabled: chromeSetting(false),
+      fledgeEnabled: chromeSetting(true),
+      hyperlinkAuditingEnabled: chromeSetting(true),
+      protectedContentEnabled: chromeSetting(true),
+      referrersEnabled: chromeSetting(true),
+      thirdPartyCookiesAllowed: chromeSetting(true),
+      topicsEnabled: chromeSetting(true),
+    },
+  };
+
+  const proxy = {
+    settings: chromeSetting({ mode: 'system' }),
+    onProxyError: event<[details: Record<string, unknown>]>(),
+  };
+
+  const publicSuffix = {
+    getDomain: () => undefined,
+    getKnownSuffix: () => undefined,
+    isKnownSuffix: () => false,
+  };
+
   if (state.windows.size === 0) {
     state.windows.set(state.currentWindowId, {
       id: state.currentWindowId,
@@ -1324,6 +1713,23 @@ export function createFakeBrowser(
     bookmarks,
     webNavigation,
     webRequest,
+    browsingData,
+    declarativeNetRequest,
+    history,
+    idle,
+    identity,
+    omnibox,
+    search,
+    sidePanel,
+    tabGroups,
+    topSites,
+    userScripts,
+    dns,
+    dom,
+    extension,
+    privacy,
+    proxy,
+    publicSuffix,
     get contexts() {
       return state.contexts;
     },

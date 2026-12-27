@@ -232,7 +232,11 @@ export function auditExtension(options: AuditOptions): AuditResult {
   for (const namespace of anyReferenced) {
     const definition = getNamespacePermission(namespace);
 
-    if (definition === undefined || declaredSet.has(definition.permission)) {
+    if (
+      definition === undefined ||
+      declaredSet.has(definition.permission) ||
+      (definition.aliases ?? []).some((alias) => declaredSet.has(alias))
+    ) {
       continue;
     }
 

@@ -1,9 +1,9 @@
 # Compatibility Matrix
 
-Status: verified baseline for `@addonova/browser` 0.2.2, including the Opera and
-Naver targets.
+Status: current verified matrix for `@addonova/browser` 0.4.0, including the
+Opera and Naver targets and the Phase 1–2 API completions.
 
-Verification date: 2026-11-09.
+Verification date: 2026-12-27; original 0.2.2 baseline verified on 2026-11-09.
 
 Scope: the API surface implemented by this package. A row describes what the
 library delegates to, not every API exposed by every browser. The library never
@@ -71,6 +71,33 @@ legacy MV2 columns are `N/A` and no runtime MV2 support is defined for them.
 | `webRequest` event passthrough | Cond (observational; no blocking) | Cond | Cond | Yes (blocking native support is not surfaced) | Cond | Cond |
 | `webRequest` blocking helpers | Omitted | Omitted | Omitted | Omitted | Omitted | Omitted |
 | `i18n.getMessage`, `getUILanguage`, `detectLanguage` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `runtime.getContexts`, `getPlatformInfo`, `getVersion` (Chrome 143+), `getPackageDirectoryEntry`, `openOptionsPage`, `reload`, `requestUpdateCheck`, `restart`, `restartAfterDelay` | Cond | Cond | Cond | Cond (feature-dependent) | Cond | Cond |
+| `runtime.connectNative`, `sendNativeMessage`, `onConnect`, `onConnectExternal`, `onConnectNative`, `onMessageExternal`, `onUpdateAvailable`, `onUserScriptConnect`, `onUserScriptMessage` | Cond | Cond | Cond | Cond (`nativeMessaging`, event subset) | Cond | Cond |
+| `runtime.onEnabled` (Chrome 155+), `onExtensionLoaded` (Chrome 157+), `onBrowserUpdateAvailable` (deprecated) | Cond | Cond | Cond | No | Cond | Cond |
+| `storage.*.getKeys` (Chrome 130+), `setAccessLevel`, area `onChanged` | Cond | Cond | Cond | Cond (area/version-dependent) | Cond | Cond |
+| `tabs.captureVisibleTab`, `connect`, `detectLanguage`, `discard`, `duplicate`, `getCurrent`, `getZoom`, `getZoomSettings`, `goBack`, `goForward`, `group`, `highlight`, `move`, `setZoom`, `setZoomSettings`, `ungroup`, `unsplit` (155+), `createSplit` (155+) | Cond | Cond | Cond | Cond (method subset) | Cond | Cond |
+| `tabs.onAttached`, `onDetached`, `onHighlighted`, `onMoved`, `onReplaced`, `onZoomChange` | Yes | Yes | Yes | Cond (event subset) | Yes | Yes |
+| `action.disable`, `enable`, `getBadgeBackgroundColor`, `getBadgeText`, `getBadgeTextColor`, `getPopup`, `getTitle`, `getUserSettings`, `isEnabled`, `setBadgeTextColor`, `setPopup`, `onUserSettingsChanged` | Cond | Cond | Cond | Cond (109+; method subset) | Cond | Cond |
+| `webNavigation.getFrame`, `getAllFrames`, `onTabReplaced`, typed filters | Yes | Yes | Yes | Yes | Yes | Yes |
+| `webRequest.handlerBehaviorChanged`, `MAX_HANDLER_BEHAVIOR_CHANGED_CALLS_PER_10_MINUTES`, typed filters/`extraInfoSpec` | Cond (observational) | Cond | Cond | Cond (blocking not surfaced) | Cond | Cond |
+| `management` (12 methods, 4 events) | Yes | Yes | Cond | No | Cond | Cond |
+| `offscreen` (Chrome 109+ MV3) | Cond | Cond | Cond | No | Cond | Cond |
+| `tabCapture.capture`, `getCapturedTabs` (Chrome 116+) | Cond | Cond | Cond | No | Cond | Cond |
+| `declarativeNetRequest` static/dynamic/session rules, `getMatchedRules`, `onRuleMatchedDebug` | Cond (Chrome 84+) | Cond | Cond | Cond (Firefox 101+) | Cond | Cond |
+| `history`, `browsingData`, `idle`, `topSites` | Yes | Yes | Yes | Yes | Yes | Yes |
+| `omnibox`, `search`, `identity`, `sidePanel` | Cond | Cond | Cond | No | Cond | Cond |
+| `tabGroups` (Chrome 89+, Firefox 138+) | Cond | Cond | Cond | Cond (Firefox 138+) | Cond | Cond |
+| `userScripts` (Chrome 120+ MV3; Firefox MV3) | Cond | Cond | Cond | Cond | Cond | Cond |
+| `dns.resolve` | Cond (Chrome Dev channel only) | Cond | Cond | Yes | Cond | Cond |
+| `dom.openOrClosedShadowRoot` (Chrome 88+) | Cond | Cond | Cond | Yes | Cond | Cond |
+| `extension` utility methods and events | Yes | Yes | Yes | Yes (Firefox adds legacy members) | Yes | Yes |
+| `privacy` ChromeSetting groups | Yes | Yes | Yes | No | Yes | Yes |
+| `proxy.settings` ChromeSetting and `onProxyError` | Yes | Yes | Yes | No (use native `browser.proxy`) | Yes | Yes |
+| `publicSuffix.getDomain`, `getKnownSuffix`, `isKnownSuffix` (Chrome 153+) | Cond | Cond | Cond | Yes | Cond | Cond |
+| `events`, `extensionTypes`, `types` | N/A | N/A | N/A | N/A | N/A | N/A |
+
+`events`, `extensionTypes`, and `types` are type-only shared declarations with
+no runtime namespace.
 
 Opera and Naver use the generic Chromium-family columns; Chrome-specific
 version notes are not asserted for those targets.
@@ -99,6 +126,9 @@ version notes are not asserted for those targets.
 | `webRequest` event passthrough | N/A | N/A | Cond | Yes | N/A | N/A |
 | `webRequest` blocking helpers | N/A | N/A | Cond (native, but omitted) | Cond (native, but omitted) | N/A | N/A |
 | `i18n` | N/A | N/A | Cond | Yes | N/A | N/A |
+| `declarativeNetRequest` | N/A | N/A | Cond | Cond (Firefox 101+) | N/A | N/A |
+| `history`, `browsingData`, `idle`, `topSites`, `omnibox`, `tabGroups`, `userScripts`, `dns`, `dom`, `extension`, `publicSuffix` | N/A | N/A | Cond | Cond (version-gated) | N/A | N/A |
+| `identity`, `search`, `sidePanel`, `privacy`, `proxy` | N/A | N/A | Cond | No (Chrome-shaped surface unavailable) | N/A | N/A |
 
 ## Module notes
 
@@ -206,6 +236,65 @@ version notes are not asserted for those targets.
 - `getMessage()` and `getUILanguage()` are synchronous; `detectLanguage()` is
   asynchronous.
 
+### Phase 1–2 additions and shared declarations
+
+- `runtime` adds 13 methods, 15 events, `getContexts()`, `lastError` getter,
+  Chrome 143+ `getVersion`, 155+ `onEnabled`, and 157+ `onExtensionLoaded`.
+  `nativeMessaging` is required for `connectNative`, `sendNativeMessage`, and
+  `onConnectNative`. Firefox lacks several Chromium lifecycle events; missing
+  events fail with `BROWSER_UNSUPPORTED_API`.
+- `storage` adds `getKeys` (Chrome 130+), `setAccessLevel`, area `onChanged`,
+  and official quota constants. Firefox quota and area support remain
+  version-dependent.
+- `tabs` adds 18 methods, 6 events, 4 constants, and official typing for
+  zoom/split-view/group fields (`createSplit`/`unsplit` are Chrome 155+).
+  Firefox exposes a subset; `tabs.executeScript`, `insertCSS`, and `removeCSS`
+  remain intentionally omitted.
+- `action` adds 11 methods, `onUserSettingsChanged`, and official
+  `UserSettings`/`ColorArray` types. Firefox MV3 `action` is 109+.
+- `webNavigation` adds `getAllFrames`, `getFrame`, `onTabReplaced`, full typed
+  event details, and `events.UrlFilter` filters.
+- `webRequest` adds `handlerBehaviorChanged`,
+  `MAX_HANDLER_BEHAVIOR_CHANGED_CALLS_PER_10_MINUTES`, typed event details,
+  `filter`, and `extraInfoSpec` forwarding. Blocking response helpers and
+  blocking return values remain intentionally omitted.
+- `management`, `offscreen`, and `tabCapture` are Chromium-family surfaces.
+  `offscreen` is Chrome 109+ MV3; `tabCapture.getCapturedTabs` is Chrome 116+.
+  Firefox has no equivalent `chrome.management`/`offscreen`/`tabCapture`
+  namespace in this package.
+- `declarativeNetRequest` supports static rulesets via the
+  `declarative_net_request` manifest key, dynamic/session rules,
+  `getMatchedRules`, and `onRuleMatchedDebug` with
+  `declarativeNetRequestFeedback`. Firefox adds
+  `MAX_NUMBER_OF_DISABLED_STATIC_RULES` and
+  `MAX_NUMBER_OF_DYNAMIC_AND_SESSION_RULES`.
+- `history`, `browsingData`, `idle`, and `topSites` are cross-browser; Firefox
+  may ignore unsupported `browsingData` data types and `topSites` fields.
+- `omnibox`, `search`, `identity`, and `sidePanel` are Chromium-shaped surfaces.
+  `omnibox` uses the `omnibox.keyword` manifest key; `sidePanel` is Chrome
+  114+ MV3 and Firefox uses `sidebarAction` instead.
+- `tabGroups` is Chrome 89+ and Firefox 138+ with the `tabGroups` permission;
+  `tabs.group`/`ungroup` create and remove groups.
+- `userScripts` requires `userScripts` plus host permissions. Chrome 120+ MV3
+  needs user scripts enabled ("Allow User Scripts" in Chrome 138+, developer
+  mode earlier); Firefox MV3 supports `worldId`/`includeGlobs` and
+  `register()` returns `Promise<void>` in both engines.
+- `dns.resolve()` is Chrome Dev-channel only with `{ address?, resultCode }`;
+  Firefox returns a `DNSRecord` and accepts optional resolve flags.
+- `dom.openOrClosedShadowRoot()` is Chrome 88+ and returns
+  `ShadowRoot | null` (typed as an opaque object); Firefox supports it natively.
+- `extension` exposes utility methods and optional Firefox legacy members
+  (`lastError`, `getExtensionTabs`, `getURL`, `sendRequest`, `onRequest`,
+  `onRequestExternal`); prefer `runtime` messaging.
+- `privacy` and `proxy` use `types.ChromeSetting` in Chromium. Firefox does
+  not provide these ChromeSetting endpoints; for Firefox proxy configuration
+  use native `browser.proxy` or `browserSettings.proxyConfig`.
+- `publicSuffix` is Chrome 153+ and Firefox-supported with synchronous
+  `getDomain`, `getKnownSuffix`, and `isKnownSuffix`.
+- `events`, `extensionTypes`, and `types` are shared type-only foundations:
+  canonical `UrlFilter`, `Rule`, `Event`, `ChromeSetting`, `LevelOfControl`,
+  and official injection/image/run-at declarations.
+
 ## Manifest guidance
 
 The library does not generate or modify manifests. These are the shapes the
@@ -264,6 +353,26 @@ supported targets expect.
 | `webNavigation` | `webNavigation` |
 | `webRequest` | `webRequest` plus host permissions |
 | `i18n` | None at runtime; `_locales` resources |
+| `management` | `management` (except `getPermissionWarningsByManifest`, `uninstallSelf`) |
+| `offscreen` | `offscreen` |
+| `tabCapture` | `tabCapture` |
+| `declarativeNetRequest` | `declarativeNetRequest` or `declarativeNetRequestWithHostAccess`; `declarativeNetRequestFeedback` for matched-rule debug |
+| `history` | `history` |
+| `browsingData` | `browsingData` |
+| `idle` | `idle` |
+| `omnibox` | `omnibox.keyword` manifest key |
+| `search` | `search` |
+| `topSites` | `topSites` |
+| `identity` | `identity` (`identity.email` for `getProfileUserInfo`) |
+| `sidePanel` | `sidePanel` |
+| `tabGroups` | `tabGroups` |
+| `userScripts` | `userScripts` plus host permissions or `activeTab` |
+| `dns` | `dns` |
+| `dom` | None |
+| `extension` | None |
+| `privacy` | `privacy` |
+| `proxy` | `proxy` |
+| `publicSuffix` | `publicSuffix` |
 
 Permissions are never auto-granted. Static host permissions are granted at
 install time subject to browser policy; optional permissions require
@@ -292,3 +401,19 @@ browser documentation on 2026-11-09:
 - Chrome `action`: `https://developer.chrome.com/docs/extensions/reference/api/action`
 - Edge MV3 migration guidance: `https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/manifest-v3`
 - Edge MV2 deprecation announcement: `https://blogs.windows.com/msedgedev/2026/08/07/moving-the-microsoft-edge-extensions-ecosystem-forward-with-manifest-version-3/`
+- Chrome API index: `https://developer.chrome.com/docs/extensions/reference/api/llms.txt`
+- Chrome `userScripts`: `https://developer.chrome.com/docs/extensions/reference/api/userScripts`
+- MDN `userScripts`: `https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/userScripts`
+- Chrome `dns`, `dom`, `events`, `extension`, `extensionTypes`, `privacy`, `proxy`, `publicSuffix`, `types`:
+  `https://developer.chrome.com/docs/extensions/reference/api/dns`,
+  `https://developer.chrome.com/docs/extensions/reference/api/dom`,
+  `https://developer.chrome.com/docs/extensions/reference/api/events`,
+  `https://developer.chrome.com/docs/extensions/reference/api/extension`,
+  `https://developer.chrome.com/docs/extensions/reference/api/extensionTypes`,
+  `https://developer.chrome.com/docs/extensions/reference/api/privacy`,
+  `https://developer.chrome.com/docs/extensions/reference/api/proxy`,
+  `https://developer.chrome.com/docs/extensions/reference/api/publicSuffix`,
+  `https://developer.chrome.com/docs/extensions/reference/api/types`
+- MDN `dns.resolve`: `https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/dns/resolve`
+- MDN `proxy`: `https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/proxy`
+- MDN `extension`: `https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/extension`

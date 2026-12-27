@@ -1,4 +1,21 @@
 import { createActionApi } from './action/index.ts';
+import { createBrowsingDataApi } from './browsing-data/index.ts';
+import { createDeclarativeNetRequestApi } from './declarative-net-request/index.ts';
+import { createDnsApi } from './dns/index.ts';
+import { createDomApi } from './dom/index.ts';
+import { createExtensionApi } from './extension/index.ts';
+import { createPrivacyApi } from './privacy/index.ts';
+import { createProxyApi } from './proxy/index.ts';
+import { createPublicSuffixApi } from './public-suffix/index.ts';
+import { createHistoryApi } from './history/index.ts';
+import { createIdleApi } from './idle/index.ts';
+import { createIdentityApi } from './identity/index.ts';
+import { createOmniboxApi } from './omnibox/index.ts';
+import { createSearchApi } from './search/index.ts';
+import { createSidePanelApi } from './side-panel/index.ts';
+import { createTabGroupsApi } from './tab-groups/index.ts';
+import { createTopSitesApi } from './top-sites/index.ts';
+import { createUserScriptsApi } from './user-scripts/index.ts';
 import { createAlarmsApi } from './alarms/index.ts';
 import { createBookmarksApi } from './bookmarks/index.ts';
 import { createCommandsApi } from './commands/index.ts';
@@ -45,6 +62,24 @@ export const bookmarks = /*#__PURE__*/ createBookmarksApi(adapter);
 export const management = /*#__PURE__*/ createManagementApi(adapter);
 export const offscreen = /*#__PURE__*/ createOffscreenApi(adapter);
 export const tabCapture = /*#__PURE__*/ createTabCaptureApi(adapter);
+export const browsingData = /*#__PURE__*/ createBrowsingDataApi(adapter);
+export const declarativeNetRequest =
+  /*#__PURE__*/ createDeclarativeNetRequestApi(adapter);
+export const history = /*#__PURE__*/ createHistoryApi(adapter);
+export const idle = /*#__PURE__*/ createIdleApi(adapter);
+export const identity = /*#__PURE__*/ createIdentityApi(adapter);
+export const omnibox = /*#__PURE__*/ createOmniboxApi(adapter);
+export const search = /*#__PURE__*/ createSearchApi(adapter);
+export const sidePanel = /*#__PURE__*/ createSidePanelApi(adapter);
+export const tabGroups = /*#__PURE__*/ createTabGroupsApi(adapter);
+export const topSites = /*#__PURE__*/ createTopSitesApi(adapter);
+export const userScripts = /*#__PURE__*/ createUserScriptsApi(adapter);
+export const dns = /*#__PURE__*/ createDnsApi(adapter);
+export const dom = /*#__PURE__*/ createDomApi(adapter);
+export const extension = /*#__PURE__*/ createExtensionApi(adapter);
+export const privacy = /*#__PURE__*/ createPrivacyApi(adapter);
+export const proxy = /*#__PURE__*/ createProxyApi(adapter);
+export const publicSuffix = /*#__PURE__*/ createPublicSuffixApi(adapter);
 
 export const browser = {
   runtime,
@@ -68,6 +103,23 @@ export const browser = {
   management,
   offscreen,
   tabCapture,
+  browsingData,
+  declarativeNetRequest,
+  history,
+  idle,
+  identity,
+  omnibox,
+  search,
+  sidePanel,
+  tabGroups,
+  topSites,
+  userScripts,
+  dns,
+  dom,
+  extension,
+  privacy,
+  proxy,
+  publicSuffix,
 } as const;
 
 export type Browser = typeof browser;

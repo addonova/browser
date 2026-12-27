@@ -4,34 +4,78 @@ import type {
   ActionApi,
   ActionArea,
   AlarmsApi,
+  BookmarkTreeNode,
   BookmarksApi,
+  BrowsingDataApi,
+  BrowsingDataSettingsResult,
   CaptureInfo,
   Browser,
   BrowserTarget,
   CommandsApi,
   ContextMenusApi,
+  CookieStore,
   CookiesApi,
+  DeclarativeNetRequestApi,
+  DeclarativeNetRequestRule,
   Device,
+  DnsApi,
+  DomApi,
+  ExtensionApi,
+  DownloadItem,
   DownloadsApi,
   ExtensionContext,
+  ExtensionInfo,
+  ExtensionLoadDetails,
+  HistoryApi,
+  MostVisitedURL,
+  IdleApi,
+  IdleState,
+  IdentityApi,
+  FilenameSuggestion,
   Frame,
+  GetAuthTokenResult,
   GetFrameResult,
   I18nApi,
   LanguageCode,
+  ManagementApi,
   Manifest,
   NotificationsApi,
   OffscreenApi,
+  OmniboxApi,
+  OnInstalledReason,
+  OnLoadedReason,
+  OnRestartRequiredReason,
+  PermissionLevel,
   PermissionsApi,
+  PrivacyApi,
+  ProxyApi,
+  PublicSuffixApi,
+  PlatformArch,
+  PlatformInfo,
+  PlatformNaclArch,
+  PanelLayout,
+  PlatformOs,
   Port,
+  RequestUpdateCheckResult,
+  RequestUpdateCheckStatus,
+  SearchApi,
   RuntimeApi,
   ScriptingApi,
   SessionsApi,
+  SidePanelApi,
   StorageApi,
   StorageArea,
   Tab,
   TabCaptureApi,
+  TabGroup,
+  TabGroupsApi,
+  TopSitesApi,
   TabsApi,
+  UpdateAvailableDetails,
+  UserScriptsApi,
+  RegisteredUserScript,
   WebNavigationApi,
+  VisitItem,
   WebRequestApi,
   Window,
   WindowsApi,
@@ -202,6 +246,100 @@ type ParitySurface = [
       (command: string, tab?: Tab) => void
     >
   >,
+  Expect<
+    Equal<ReturnType<BookmarksApi['getRecent']>, Promise<BookmarkTreeNode[]>>
+  >,
+  Expect<
+    Equal<ReturnType<CookiesApi['getAllCookieStores']>, Promise<CookieStore[]>>
+  >,
+  Expect<Equal<ReturnType<DownloadsApi['erase']>, Promise<number[] | number>>>,
+  Expect<
+    Equal<ReturnType<DownloadsApi['getFileIcon']>, Promise<string | undefined>>
+  >,
+  Expect<
+    Equal<
+      ReturnType<NotificationsApi['getPermissionLevel']>,
+      Promise<PermissionLevel>
+    >
+  >,
+  Expect<Equal<Browser['management'], ManagementApi>>,
+  Expect<Equal<ReturnType<ManagementApi['getAll']>, Promise<ExtensionInfo[]>>>,
+  Expect<
+    Equal<
+      Parameters<DownloadsApi['onDeterminingFilename']['addListener']>[0],
+      (
+        downloadItem: DownloadItem,
+        suggest: (suggestion?: FilenameSuggestion) => void,
+      ) => void | boolean
+    >
+  >,
+  Expect<Equal<ReturnType<RuntimeApi['getPlatformInfo']>, Promise<PlatformInfo>>>,
+  Expect<Equal<ReturnType<RuntimeApi['getVersion']>, string>>,
+  Expect<Equal<ReturnType<RuntimeApi['connectNative']>, Port>>,
+  Expect<
+    Equal<
+      ReturnType<RuntimeApi['requestUpdateCheck']>,
+      Promise<RequestUpdateCheckResult>
+    >
+  >,
+  Expect<
+    Equal<
+      Parameters<RuntimeApi['onExtensionLoaded']['addListener']>[0],
+      (details: ExtensionLoadDetails) => void
+    >
+  >,
+  Expect<
+    Equal<
+      Parameters<RuntimeApi['onRestartRequired']['addListener']>[0],
+      (reason: OnRestartRequiredReason) => void
+    >
+  >,
+  Expect<
+    Equal<
+      Parameters<RuntimeApi['onUpdateAvailable']['addListener']>[0],
+      (details: UpdateAvailableDetails) => void
+    >
+  >,
+  Expect<Equal<PlatformInfo['arch'], PlatformArch>>,
+  Expect<Equal<PlatformInfo['nacl_arch'], PlatformNaclArch | undefined>>,
+  Expect<Equal<PlatformInfo['os'], PlatformOs>>,
+  Expect<'install' extends OnInstalledReason ? true : false>,
+  Expect<'reload' extends OnLoadedReason ? true : false>,
+  Expect<'update_available' extends RequestUpdateCheckStatus ? true : false>,
+  Expect<Equal<ReturnType<IdleApi['queryState']>, Promise<IdleState>>>,
+  Expect<Equal<ReturnType<TopSitesApi['get']>, Promise<MostVisitedURL[]>>>,
+  Expect<Equal<ReturnType<SearchApi['query']>, Promise<void>>>,
+  Expect<
+    Equal<ReturnType<OmniboxApi['setDefaultSuggestion']>, Promise<void>>
+  >,
+  Expect<Equal<ReturnType<HistoryApi['getVisits']>, Promise<VisitItem[]>>>,
+  Expect<
+    Equal<ReturnType<BrowsingDataApi['settings']>, Promise<BrowsingDataSettingsResult>>
+  >,
+  Expect<Equal<ReturnType<IdentityApi['getAuthToken']>, Promise<GetAuthTokenResult>>>,
+  Expect<Equal<ReturnType<SidePanelApi['getLayout']>, Promise<PanelLayout>>>,
+  Expect<Equal<Browser['tabGroups'], TabGroupsApi>>,
+  Expect<Equal<ReturnType<TabGroupsApi['get']>, Promise<TabGroup>>>,
+  Expect<
+    Equal<
+      ReturnType<TabGroupsApi['update']>,
+      Promise<TabGroup | undefined>
+    >
+  >,
+  Expect<Equal<Browser['declarativeNetRequest'], DeclarativeNetRequestApi>>,
+  Expect<
+    Equal<ReturnType<DeclarativeNetRequestApi['getDynamicRules']>, Promise<DeclarativeNetRequestRule[]>>
+  >,
+  Expect<Equal<Browser['userScripts'], UserScriptsApi>>,
+  Expect<
+    Equal<ReturnType<UserScriptsApi['getScripts']>, Promise<RegisteredUserScript[]>>
+  >,
+  Expect<Equal<Browser['dns'], DnsApi>>,
+  Expect<Equal<Browser['dom'], DomApi>>,
+  Expect<Equal<Browser['extension'], ExtensionApi>>,
+  Expect<Equal<Browser['privacy'], PrivacyApi>>,
+  Expect<Equal<Browser['proxy'], ProxyApi>>,
+  Expect<Equal<Browser['publicSuffix'], PublicSuffixApi>>,
 ];
 
 it('exposes typed parity methods and types', () => {
@@ -221,6 +359,49 @@ it('exposes typed parity methods and types', () => {
     true,
     true,
     true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+
   ];
 
   expect(assertions.every(Boolean)).toBe(true);

@@ -42,6 +42,9 @@ export const PERMISSION_DEFINITIONS: readonly PermissionDefinition[] = [
     namespaces: ['webRequest'],
     requiresHost: true,
   },
+  { permission: 'management', namespaces: ['management'] },
+  { permission: 'offscreen', namespaces: ['offscreen'] },
+  { permission: 'tabCapture', namespaces: ['tabCapture'] },
 ];
 
 const BY_PERMISSION: ReadonlyMap<string, PermissionDefinition> = new Map(
@@ -80,6 +83,15 @@ export function getPermissionSupport(
     permission === 'scripting' &&
     manifestVersion === 2 &&
     target !== 'firefox'
+  ) {
+    return 'unsupported';
+  }
+
+  if (
+    target === 'firefox' &&
+    (permission === 'management' ||
+      permission === 'offscreen' ||
+      permission === 'tabCapture')
   ) {
     return 'unsupported';
   }

@@ -1,3 +1,4 @@
+import { resolveAdapter } from '../browser/resolve.ts';
 import { BrowserApiError } from '../shared/errors.ts';
 import type { I18nApi } from '../types/i18n.ts';
 
@@ -85,11 +86,7 @@ export function t(
 }
 
 function getGlobalI18n(): I18nMessageApi {
-  const global = globalThis as {
-    browser?: { readonly i18n?: I18nMessageApi };
-    chrome?: { readonly i18n?: I18nMessageApi };
-  };
-  const api = global.browser?.i18n ?? global.chrome?.i18n;
+  const api = resolveAdapter()?.namespace<I18nMessageApi>('i18n');
 
   if (api === undefined) {
     throw new BrowserApiError(

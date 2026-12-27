@@ -6,16 +6,41 @@ import type {
   WindowsApi,
   WindowUpdateProperties,
 } from '../../types/windows.ts';
-import { callAsync, requireEvent } from '../helpers.ts';
+import {
+  callAsync,
+  readNamespaceConstant,
+  requireEvent,
+} from '../helpers.ts';
 
 export function createWindowsApi(adapter: BrowserAdapter): WindowsApi {
+  const target = ['windows'] as const;
+
   return {
+    get(windowId: number, getInfo?: WindowGetInfo): Promise<Window> {
+      return getInfo === undefined
+        ? callAsync<Window>(adapter, ['windows', 'get'], windowId)
+        : callAsync<Window>(
+            adapter,
+            ['windows', 'get'],
+            windowId,
+            getInfo,
+          );
+    },
     getCurrent(getInfo?: WindowGetInfo): Promise<Window> {
       return getInfo === undefined
         ? callAsync<Window>(adapter, ['windows', 'getCurrent'])
         : callAsync<Window>(
             adapter,
             ['windows', 'getCurrent'],
+            getInfo,
+          );
+    },
+    getLastFocused(getInfo?: WindowGetInfo): Promise<Window> {
+      return getInfo === undefined
+        ? callAsync<Window>(adapter, ['windows', 'getLastFocused'])
+        : callAsync<Window>(
+            adapter,
+            ['windows', 'getLastFocused'],
             getInfo,
           );
     },
@@ -55,6 +80,24 @@ export function createWindowsApi(adapter: BrowserAdapter): WindowsApi {
             getInfo,
           );
     },
+    get onBoundsChanged() {
+      return requireEvent<WindowsApi['onBoundsChanged']>(
+        adapter,
+        ['windows', 'onBoundsChanged'],
+      );
+    },
+    get WINDOW_ID_CURRENT() {
+      return readNamespaceConstant<number>(adapter, [
+        ...target,
+        'WINDOW_ID_CURRENT',
+      ]);
+    },
+    get WINDOW_ID_NONE() {
+      return readNamespaceConstant<number>(adapter, [
+        ...target,
+        'WINDOW_ID_NONE',
+      ]);
+    },
     get onCreated() {
       return requireEvent<WindowsApi['onCreated']>(
         adapter,
@@ -78,9 +121,13 @@ export function createWindowsApi(adapter: BrowserAdapter): WindowsApi {
 
 
 export type {
+  CreateType,
+  QueryOptions,
   Window,
   WindowCreateProperties,
   WindowGetInfo,
   WindowsApi,
+  WindowEventFilter,
+  WindowState,
   WindowUpdateProperties,
 } from '../../types/windows.ts';

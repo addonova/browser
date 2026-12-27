@@ -370,19 +370,39 @@ import {
   bookmarks,
   browser,
   browserInfo,
+  browsingData,
   commands,
   contextMenus,
   cookies,
+  declarativeNetRequest,
+  dns,
+  dom,
   downloads,
+  extension,
   getAvailability,
   getBrowserInfo,
+  history,
   i18n,
+  idle,
+  identity,
   isBrowserSupported,
+  management,
   notifications,
+  offscreen,
+  omnibox,
   permissions,
+  privacy,
+  proxy,
+  publicSuffix,
   runtime,
   scripting,
+  search,
   sessions,
+  sidePanel,
+  tabCapture,
+  tabGroups,
+  topSites,
+  userScripts,
   storage,
   supports,
   tabs,
@@ -395,23 +415,43 @@ import {
 
 | Namespace | Representative methods |
 | --- | --- |
-| `runtime` | `id`, `getManifest`, `getURL`, `sendMessage`, `connect`, events |
+| `runtime` | `id`, `getManifest`, `getURL`, `getContexts`, `getPlatformInfo`, `sendMessage`, `connect`, native messaging, lifecycle events |
 | `storage` | `local`, `sync`, `session`, `managed`, `isAreaAvailable` |
-| `tabs` | `query`, `get`, `create`, `update`, `remove`, `reload`, `sendMessage` |
-| `windows` | `getCurrent`, `create`, `update`, `remove`, `getAll` |
+| `tabs` | `query`, `get`, `getCurrent`, `create`, `update`, `remove`, `reload`, `sendMessage`, `captureVisibleTab`, `connect`, zoom/group/split helpers, events |
+| `windows` | `get`, `getLastFocused`, `getCurrent`, `create`, `update`, `remove`, `getAll`, `onBoundsChanged` |
 | `action` | badge text/color, title, icon, `openPopup`, `onClicked` |
 | `alarms` | `create`, `get`, `getAll`, `clear`, `clearAll`, `onAlarm` |
 | `commands` | `getAll`, `onCommand` |
 | `contextMenus` | `create`, `update`, `remove`, `removeAll`, `onClicked` |
-| `notifications` | `create`, `update`, `clear`, `getAll`, events |
-| `permissions` | `contains`, `request`, `remove`, `getAll`, events |
-| `scripting` | `executeScript`, `insertCSS`, `removeCSS` |
-| `bookmarks` | `getTree`, `search`, CRUD, events |
-| `cookies` | `get`, `getAll`, `set`, `remove`, `onChanged` |
-| `downloads` | `download`, `cancel`, `search`, `onChanged` |
-| `sessions` | `getRecentlyClosed`, `restore`, `onChanged` |
-| `webNavigation` | navigation event passthrough |
-| `webRequest` | observational request event passthrough |
+| `notifications` | `create`, `update`, `clear`, `getAll`, `getPermissionLevel`, events |
+| `management` | `get`, `getAll`, `getSelf`, `setEnabled`, `uninstall`, events |
+| `offscreen` | `createDocument`, `closeDocument`, `hasDocument`, `Reason` |
+| `tabCapture` | `getMediaStreamId`, `capture`, `getCapturedTabs`, `onStatusChanged` |
+| `permissions` | `contains`, `request`, `remove`, `getAll`, host access requests, events |
+| `scripting` | `executeScript`, `insertCSS`, `removeCSS`, dynamic content scripts |
+| `bookmarks` | `getTree`, `getChildren`, `getRecent`, `getSubTree`, `search`, CRUD, `move`, constants, events |
+| `cookies` | `get`, `getAll`, `set`, `remove`, `getAllCookieStores`, `getPartitionKey`, `onChanged` |
+| `declarativeNetRequest` | dynamic/session/static rule management, quota constants, `isRegexSupported`, `testMatchOutcome`, `onRuleMatchedDebug` |
+| `downloads` | `download`, `cancel`, `search`, `erase`, `getFileIcon`, lifecycle/UI helpers, events |
+| `sessions` | `getRecentlyClosed`, `getDevices`, `restore`, `MAX_SESSION_RESULTS`, `onChanged` |
+| `webNavigation` | `getAllFrames`, `getFrame`, navigation events |
+| `webRequest` | `handlerBehaviorChanged`, observational/blocking request events |
+| `browsingData` | `remove`, `removeCache`, `removeCookies`, `removeHistory`, `settings`, granular removers |
+| `history` | `addUrl`, `deleteAll`, `deleteRange`, `deleteUrl`, `getVisits`, `search`, `onVisited`, `onVisitRemoved` |
+| `idle` | `getAutoLockDelay`, `queryState`, `setDetectionInterval`, `onStateChanged` |
+| `omnibox` | `setDefaultSuggestion`, `onDeleteSuggestion`, `onInputChanged`, `onInputEntered`, `onInputStarted`, `onInputCancelled` |
+| `search` | `query` |
+| `topSites` | `get` |
+| `identity` | `getAuthToken`, `getRedirectURL`, `launchWebAuthFlow`, `onSignInChanged` |
+| `sidePanel` | `open`, `close`, `setOptions`, `getOptions`, `setPanelBehavior`, `onOpened`, `onClosed` |
+| `tabGroups` | `TAB_GROUP_ID_NONE`, `get`, `query`, `move`, `update`, `onCreated`, `onMoved`, `onRemoved`, `onUpdated` |
+| `userScripts` | `configureWorld`, `execute`, `getScripts`, `getWorldConfigurations`, `register`, `resetWorldConfiguration`, `unregister`, `update` |
+| `dns` | `resolve` |
+| `dom` | `openOrClosedShadowRoot` |
+| `extension` | `inIncognitoContext`, `getBackgroundPage`, `getViews`, `isAllowedFileSchemeAccess`, `isAllowedIncognitoAccess`, `setUpdateUrlData` |
+| `privacy` | `ChromeSetting` groups under `network`, `services`, and `websites` |
+| `proxy` | `settings` (`ChromeSetting<ProxyConfig>`), `onProxyError` |
+| `publicSuffix` | `getDomain`, `getKnownSuffix`, `isKnownSuffix` |
 | `i18n` | `getMessage`, `getUILanguage`, `detectLanguage` |
 
 Shared exports:
@@ -719,12 +759,26 @@ Module permission mapping:
 | `notifications` | `notifications` |
 | `bookmarks` | `bookmarks` |
 | `cookies` | `cookies` plus host permissions |
+| `declarativeNetRequest` | `declarativeNetRequest` or `declarativeNetRequestWithHostAccess`; `declarativeNetRequestFeedback` for `getMatchedRules`/`onRuleMatchedDebug` |
 | `downloads` | `downloads` |
 | `sessions` | `sessions` |
 | `webNavigation` | `webNavigation` |
 | `webRequest` | `webRequest` plus host permissions |
 | `scripting` | `scripting` plus host permissions or `activeTab` |
-| `runtime`, `action`, `commands`, `i18n` | No extra runtime permission |
+| `browsingData` | `browsingData` |
+| `history` | `history` |
+| `idle` | `idle` |
+| `search` | `search` |
+| `topSites` | `topSites` |
+| `identity` | `identity` (`identity.email` for profile email/id) |
+| `sidePanel` | `sidePanel` |
+| `tabGroups` | `tabGroups` |
+| `userScripts` | `userScripts` plus host permissions |
+| `dns` | `dns` |
+| `privacy` | `privacy` |
+| `proxy` | `proxy` |
+| `publicSuffix` | `publicSuffix` |
+| `runtime`, `action`, `commands`, `i18n`, `omnibox` | No extra runtime permission (`omnibox` uses the `omnibox.keyword` manifest key) |
 
 Static host permissions are granted at install time subject to browser policy.
 `permissions.request()` asks the user; it can return `false` or reject. See

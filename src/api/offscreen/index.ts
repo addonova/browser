@@ -1,12 +1,13 @@
 import type { BrowserAdapter } from '../../adapters/types.ts';
 import type {
+  CreateParameters,
   OffscreenApi,
-  OffscreenCreateDetails,
   OffscreenReason,
 } from '../../types/offscreen.ts';
 import { callAsync } from '../helpers.ts';
 
 const REASONS: readonly OffscreenReason[] = [
+  'TESTING',
   'AUDIO_PLAYBACK',
   'IFRAME_SCRIPTING',
   'DOM_SCRAPING',
@@ -33,16 +34,20 @@ const Reason = Object.freeze(
 export function createOffscreenApi(adapter: BrowserAdapter): OffscreenApi {
   return {
     Reason,
-    createDocument(details: OffscreenCreateDetails): Promise<void> {
+    createDocument(details: CreateParameters): Promise<void> {
       return callAsync<void>(adapter, ['offscreen', 'createDocument'], details);
     },
     closeDocument(): Promise<void> {
       return callAsync<void>(adapter, ['offscreen', 'closeDocument']);
     },
+    hasDocument(): Promise<boolean> {
+      return callAsync<boolean>(adapter, ['offscreen', 'hasDocument']);
+    },
   };
 }
 
 export type {
+  CreateParameters,
   OffscreenApi,
   OffscreenCreateDetails,
   OffscreenReason,

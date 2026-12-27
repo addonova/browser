@@ -5,22 +5,31 @@ import type {
   ActionArea,
   AlarmsApi,
   BookmarksApi,
+  CaptureInfo,
   Browser,
   BrowserTarget,
   CommandsApi,
   ContextMenusApi,
   CookiesApi,
+  Device,
   DownloadsApi,
+  ExtensionContext,
+  Frame,
+  GetFrameResult,
   I18nApi,
+  LanguageCode,
   Manifest,
   NotificationsApi,
+  OffscreenApi,
   PermissionsApi,
+  Port,
   RuntimeApi,
   ScriptingApi,
   SessionsApi,
   StorageApi,
   StorageArea,
   Tab,
+  TabCaptureApi,
   TabsApi,
   WebNavigationApi,
   WebRequestApi,
@@ -82,15 +91,22 @@ type CoreSurface = [
   Expect<Equal<Browser['notifications'], NotificationsApi>>,
   Expect<Equal<Browser['scripting'], ScriptingApi>>,
   Expect<Equal<Browser['sessions'], SessionsApi>>,
+  Expect<
+    Equal<
+      ReturnType<RuntimeApi['getContexts']>,
+      Promise<ExtensionContext[]>
+    >
+  >,
   Expect<Equal<Browser['webNavigation'], WebNavigationApi>>,
   Expect<Equal<Browser['webRequest'], WebRequestApi>>,
+  Expect<
+    Equal<ReturnType<WebRequestApi['handlerBehaviorChanged']>, Promise<void>>
+  >,
   Expect<
     Equal<
       Extract<
         keyof WebRequestApi,
-        | 'handlerBehaviorChanged'
-        | 'filterResponseData'
-        | 'getSecurityInfo'
+        'filterResponseData' | 'getSecurityInfo'
       >,
       never
     >
@@ -137,9 +153,77 @@ it('exposes the typed core API surface', () => {
     true,
     true,
     true,
+    true,
+    true,
   ];
 
   expect(surface.every(Boolean)).toBe(true);
+});
+
+type ParitySurface = [
+  Expect<Equal<ReturnType<TabsApi['captureVisibleTab']>, Promise<string>>>,
+  Expect<
+    Equal<
+      ReturnType<TabsApi['connect']>,
+      Port
+    >
+  >,
+  Expect<Equal<ReturnType<TabsApi['createSplit']>, Promise<number>>>,
+  Expect<Equal<ReturnType<TabsApi['getCurrent']>, Promise<Tab | undefined>>>,
+  Expect<Equal<ReturnType<WindowsApi['get']>, Promise<Window>>>,
+  Expect<Equal<ReturnType<WindowsApi['getLastFocused']>, Promise<Window>>>,
+  Expect<
+    Equal<
+      ReturnType<WebNavigationApi['getAllFrames']>,
+      Promise<Frame[] | null | undefined>
+    >
+  >,
+  Expect<
+    Equal<
+      ReturnType<WebNavigationApi['getFrame']>,
+      Promise<GetFrameResult | null | undefined>
+    >
+  >,
+  Expect<Equal<ReturnType<TabCaptureApi['capture']>, Promise<MediaStream>>>,
+  Expect<
+    Equal<ReturnType<TabCaptureApi['getCapturedTabs']>, Promise<CaptureInfo[]>>
+  >,
+  Expect<
+    Equal<ReturnType<I18nApi['getAcceptLanguages']>, Promise<LanguageCode[]>>
+  >,
+  Expect<Equal<ReturnType<OffscreenApi['hasDocument']>, Promise<boolean>>>,
+  Expect<
+    Equal<ReturnType<PermissionsApi['addHostAccessRequest']>, Promise<void>>
+  >,
+  Expect<Equal<ReturnType<SessionsApi['getDevices']>, Promise<Device[]>>>,
+  Expect<
+    Equal<
+      Parameters<CommandsApi['onCommand']['addListener']>[0],
+      (command: string, tab?: Tab) => void
+    >
+  >,
+];
+
+it('exposes typed parity methods and types', () => {
+  const assertions: ParitySurface = [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+  ];
+
+  expect(assertions.every(Boolean)).toBe(true);
 });
 
 it('keeps the public target type exact', () => {

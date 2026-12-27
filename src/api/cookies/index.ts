@@ -4,7 +4,10 @@ import type {
   CookieDetails,
   CookieGetAllDetails,
   CookiesApi,
+  CookiePartitionKey,
   CookieSetDetails,
+  CookieStore,
+  FrameDetails,
 } from '../../types/cookies.ts';
 import { callAsync, requireEvent } from '../helpers.ts';
 import { withCookiesNativeNamespace } from '../native-namespaces.ts';
@@ -41,6 +44,21 @@ export function createCookiesApi(adapter: BrowserAdapter): CookiesApi {
         details,
       );
     },
+    getAllCookieStores(): Promise<CookieStore[]> {
+      return callAsync<CookieStore[]>(
+        adapter,
+        ['cookies', 'getAllCookieStores'],
+      );
+    },
+    getPartitionKey(
+      frameDetails: FrameDetails,
+    ): Promise<CookiePartitionKey | null> {
+      return callAsync<CookiePartitionKey | null>(
+        adapter,
+        ['cookies', 'getPartitionKey'],
+        frameDetails,
+      );
+    },
     get onChanged() {
       return requireEvent<
         CookiesApi['onChanged']
@@ -56,6 +74,12 @@ export type {
   CookieDetails,
   CookieGetAllDetails,
   CookiesApi,
+  CookiePartitionKey,
+  CookiePartitionKeyValue,
   CookieSameSite,
   CookieSetDetails,
+  CookieStore,
+  FrameDetails,
+  OnChangedCause,
+  SameSiteStatus,
 } from '../../types/cookies.ts';

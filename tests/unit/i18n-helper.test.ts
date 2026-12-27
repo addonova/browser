@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@guchho/test';
 
+import { clearAdapterCache } from '../../src/browser/resolve.ts';
 import {
   createI18nHelper,
   formatMessage,
@@ -57,5 +58,31 @@ describe('i18n helpers', () => {
     );
 
     expect(helper.t('missing')).toBe('');
+  });
+
+  it('resolves the global i18n namespace through the shared adapter', () => {
+    const scope = globalThis as Record<string, unknown>;
+    const previous = scope.chrome;
+    clearAdapterCache();
+    scope.chrome = {
+      runtime: { id: 'test-extension' },
+      i18n: {
+        getMessage: (name: string) => (name === 'hello' ? 'Hello' : ''),
+        getUILanguage: () => 'en-US',
+      },
+    };
+
+    try {
+      const helper = createI18nHelper();
+      expect(helper.t('hello')).toBe('Hello');
+      expect(helper.locale).toBe('en-US');
+    } finally {
+      if (previous === undefined) {
+        delete scope.chrome;
+      } else {
+        scope.chrome = previous;
+      }
+      clearAdapterCache();
+    }
   });
 });

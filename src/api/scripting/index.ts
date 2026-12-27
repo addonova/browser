@@ -1,7 +1,9 @@
 import type { BrowserAdapter } from '../../adapters/types.ts';
 import type {
   CSSInjection,
+  ContentScriptFilter,
   InjectionResult,
+  RegisteredContentScript,
   ScriptInjection,
   ScriptingApi,
 } from '../../types/scripting.ts';
@@ -44,14 +46,59 @@ export function createScriptingApi(
         injection,
       );
     },
+    getRegisteredContentScripts(
+      filter?: ContentScriptFilter,
+    ): Promise<RegisteredContentScript[]> {
+      return filter === undefined
+        ? callAsync<RegisteredContentScript[]>(
+            adapter,
+            ['scripting', 'getRegisteredContentScripts'],
+          )
+        : callAsync<RegisteredContentScript[]>(
+            adapter,
+            ['scripting', 'getRegisteredContentScripts'],
+            filter,
+          );
+    },
+    registerContentScripts(
+      scripts: readonly RegisteredContentScript[],
+    ): Promise<void> {
+      return callAsync<void>(
+        adapter,
+        ['scripting', 'registerContentScripts'],
+        scripts,
+      );
+    },
+    unregisterContentScripts(filter?: ContentScriptFilter): Promise<void> {
+      return filter === undefined
+        ? callAsync<void>(adapter, ['scripting', 'unregisterContentScripts'])
+        : callAsync<void>(
+            adapter,
+            ['scripting', 'unregisterContentScripts'],
+            filter,
+          );
+    },
+    updateContentScripts(
+      scripts: readonly RegisteredContentScript[],
+    ): Promise<void> {
+      return callAsync<void>(
+        adapter,
+        ['scripting', 'updateContentScripts'],
+        scripts,
+      );
+    },
   };
 }
 
 
 export type {
   CSSInjection,
+  ContentScriptFilter,
+  ExecutionWorld,
   InjectionResult,
   InjectionTarget,
+  RegisteredContentScript,
   ScriptInjection,
   ScriptingApi,
+  StyleOrigin,
 } from '../../types/scripting.ts';

@@ -209,6 +209,55 @@ describe('storage module', () => {
     });
   });
 
+  it('supports getKeys, setAccessLevel, area onChanged, and quota constants', async () => {
+    const localOnChanged = createEvent();
+    const api = {
+      storage: {
+        local: {
+          ...createAreaFixture().area,
+          QUOTA_BYTES: 10485760,
+          getKeys: (callback: (keys: string[]) => void) => {
+            callback(['theme', 'count']);
+          },
+          setAccessLevel: (
+            options: { accessLevel: string },
+            callback: () => void,
+          ) => {
+            void options;
+            callback();
+          },
+          onChanged: localOnChanged,
+        },
+        sync: {
+          ...createAreaFixture().area,
+          MAX_ITEMS: 512,
+          QUOTA_BYTES: 102400,
+        },
+        session: {
+          ...createAreaFixture().area,
+          QUOTA_BYTES: 10485760,
+        },
+        onChanged: createEvent(),
+      },
+    };
+    const storage = createStorageApi(
+      createChromeAdapter({ api, manifestVersion: 3 }),
+    );
+
+    await expect(storage.local.getKeys()).resolves.toEqual([
+      'theme',
+      'count',
+    ]);
+    await storage.local.setAccessLevel({
+      accessLevel: 'TRUSTED_CONTEXTS',
+    });
+    expect(storage.local.onChanged).toBe(localOnChanged);
+    expect(storage.local.QUOTA_BYTES).toBe(10485760);
+    expect(storage.sync.MAX_ITEMS).toBe(512);
+    expect(storage.sync.QUOTA_BYTES).toBe(102400);
+    expect(storage.session.QUOTA_BYTES).toBe(10485760);
+  });
+
   it('throws a typed error for unavailable areas', async () => {
     const { storage } = createStorageFixture();
 

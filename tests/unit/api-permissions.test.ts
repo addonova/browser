@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@guchho/test';
 
 import { createChromeAdapter } from '../../src/adapters/chrome/index.ts';
+import { createFirefoxAdapter } from '../../src/adapters/firefox/index.ts';
 import { createPermissionsApi } from '../../src/api/permissions/index.ts';
 import { BrowserApiError } from '../../src/shared/errors.ts';
 import {
@@ -61,6 +62,33 @@ describe('permissions module', () => {
       [request],
       [],
     ]);
+  });
+
+  it('adds and removes host access requests', async () => {
+    const calls: unknown[][] = [];
+    const api = {
+      runtime: { id: 'test-id' },
+      permissions: {
+        addHostAccessRequest: (...args: unknown[]) => {
+          calls.push(args);
+          return Promise.resolve();
+        },
+        removeHostAccessRequest: (...args: unknown[]) => {
+          calls.push(args);
+          return Promise.resolve();
+        },
+      },
+    };
+    const permissions = createPermissionsApi(
+      createFirefoxAdapter({ api, manifestVersion: 3 }),
+    );
+
+    const request = { tabId: 4, pattern: 'https://example.com/*' };
+    await expect(permissions.addHostAccessRequest(request)).resolves.toBeUndefined();
+    await expect(
+      permissions.removeHostAccessRequest(request),
+    ).resolves.toBeUndefined();
+    expect(calls).toEqual([[request], [request]]);
   });
 
   it('does not request permissions automatically', () => {

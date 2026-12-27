@@ -1,14 +1,22 @@
 import type { BrowserAdapter } from '../../adapters/types.ts';
 import type {
-  GetMediaStreamIdOptions,
+  CaptureInfo,
+  CaptureOptions,
+  GetMediaStreamOptions,
   TabCaptureApi,
 } from '../../types/tab-capture.ts';
 import { callAsync, requireEvent } from '../helpers.ts';
 
 export function createTabCaptureApi(adapter: BrowserAdapter): TabCaptureApi {
   return {
+    capture(options: CaptureOptions): Promise<MediaStream> {
+      return callAsync<MediaStream>(adapter, ['tabCapture', 'capture'], options);
+    },
+    getCapturedTabs(): Promise<CaptureInfo[]> {
+      return callAsync<CaptureInfo[]>(adapter, ['tabCapture', 'getCapturedTabs']);
+    },
     getMediaStreamId(
-      options?: GetMediaStreamIdOptions,
+      options?: GetMediaStreamOptions,
     ): Promise<string> {
       return options === undefined
         ? callAsync<string>(adapter, ['tabCapture', 'getMediaStreamId'])
@@ -28,7 +36,12 @@ export function createTabCaptureApi(adapter: BrowserAdapter): TabCaptureApi {
 }
 
 export type {
+  CaptureInfo,
+  CaptureOptions,
   GetMediaStreamIdOptions,
+  GetMediaStreamOptions,
+  MediaStreamConstraint,
   TabCaptureApi,
+  TabCaptureState,
   TabCaptureStatusChangedInfo,
 } from '../../types/tab-capture.ts';

@@ -1,6 +1,13 @@
 import type { BrowserEvent } from '../shared/events.ts';
 
 export type StorageAreaName = 'local' | 'sync' | 'session' | 'managed';
+export type AccessLevel =
+  | 'TRUSTED_CONTEXTS'
+  | 'TRUSTED_AND_UNTRUSTED_CONTEXTS';
+
+export interface SetAccessLevelOptions {
+  readonly accessLevel: AccessLevel;
+}
 
 export type StorageItems = Record<string, unknown>;
 
@@ -60,6 +67,17 @@ export interface StorageArea<T extends StorageItems = StorageItems> {
   ): Promise<void>;
   clear(): Promise<void>;
   getBytesInUse(keys?: StorageKeys | null): Promise<number>;
+  getKeys(): Promise<string[]>;
+  setAccessLevel(accessOptions: SetAccessLevelOptions): Promise<void>;
+  readonly onChanged: BrowserEvent<
+    (changes: StorageChanges) => void
+  >;
+  readonly QUOTA_BYTES?: number;
+  readonly MAX_ITEMS?: number;
+  readonly MAX_WRITE_OPERATIONS_PER_HOUR?: number;
+  readonly MAX_WRITE_OPERATIONS_PER_MINUTE?: number;
+  readonly MAX_SUSTAINED_WRITE_OPERATIONS_PER_MINUTE?: number;
+  readonly QUOTA_BYTES_PER_ITEM?: number;
 }
 
 export interface StorageApi {

@@ -152,6 +152,131 @@ describe('tabs module', () => {
     }
   });
 
+  it('exposes official tabs methods, constants, and events', async () => {
+    const calls: unknown[][] = [];
+    const record =
+      (result: unknown) =>
+      (...args: unknown[]) => {
+        calls.push(args);
+        return Promise.resolve(result);
+      };
+    const onAttached = createEvent();
+    const onDetached = createEvent();
+    const onHighlighted = createEvent();
+    const onMoved = createEvent();
+    const onReplaced = createEvent();
+    const onZoomChange = createEvent();
+    const api = {
+      runtime: { id: 'test' },
+      tabs: {
+        captureVisibleTab: record('data:image/png;base64,AA'),
+        connect: (...args: unknown[]) => {
+          calls.push(args);
+          return { name: 'port' };
+        },
+        createSplit: record(42),
+        detectLanguage: record('en'),
+        discard: record(tab),
+        duplicate: record(tab),
+        getCurrent: record(tab),
+        getZoom: record(1.5),
+        getZoomSettings: record({ scope: 'per-origin' }),
+        goBack: record(undefined),
+        goForward: record(undefined),
+        group: record(3),
+        highlight: record({ id: 1 }),
+        move: record([tab]),
+        setZoom: record(undefined),
+        setZoomSettings: record(undefined),
+        ungroup: record(undefined),
+        unsplit: record(undefined),
+        update: record(tab),
+        MAX_CAPTURE_VISIBLE_TAB_CALLS_PER_SECOND: 10,
+        SPLIT_VIEW_ID_NONE: -1,
+        TAB_ID_NONE: -1,
+        TAB_INDEX_NONE: -1,
+        onAttached,
+        onDetached,
+        onHighlighted,
+        onMoved,
+        onReplaced,
+        onZoomChange,
+      },
+    };
+    const tabs = createTabsApi(
+      createFirefoxAdapter({ api, manifestVersion: 3 }),
+    );
+
+    await expect(
+      tabs.captureVisibleTab(undefined, { format: 'jpeg', quality: 80 }),
+    ).resolves.toBe('data:image/png;base64,AA');
+    expect(calls[0]).toEqual([{ format: 'jpeg', quality: 80 }]);
+    await tabs.captureVisibleTab(2);
+    expect(calls[1]).toEqual([2]);
+    expect(tabs.connect(7, { frameId: 0, name: 'test' })).toEqual({
+      name: 'port',
+    });
+    expect(calls[2]).toEqual([7, { frameId: 0, name: 'test' }]);
+    await expect(tabs.createSplit([1, 2])).resolves.toBe(42);
+    await expect(tabs.detectLanguage()).resolves.toBe('en');
+    await expect(tabs.discard(7)).resolves.toEqual(tab);
+    await expect(tabs.duplicate(7)).resolves.toEqual(tab);
+    await expect(tabs.getCurrent()).resolves.toEqual(tab);
+    await expect(tabs.getZoom()).resolves.toBe(1.5);
+    await expect(tabs.getZoomSettings()).resolves.toEqual({
+      scope: 'per-origin',
+    });
+    await tabs.goBack();
+    await tabs.goForward(7);
+    await expect(
+      tabs.group({ groupId: 3, tabIds: [7, 8] }),
+    ).resolves.toBe(3);
+    await expect(
+      tabs.highlight({ tabs: [7], windowId: 1 }),
+    ).resolves.toEqual({ id: 1 });
+    await expect(
+      tabs.move([7], { index: 0 }),
+    ).resolves.toEqual([tab]);
+    await tabs.setZoom(1.25);
+    await tabs.setZoom(7, 1.5);
+    await tabs.setZoomSettings({ mode: 'automatic' });
+    await tabs.setZoomSettings(7, { mode: 'manual' });
+    await tabs.ungroup([7]);
+    await tabs.unsplit(42);
+    await expect(tabs.update({ pinned: true })).resolves.toEqual(tab);
+
+    expect(calls[3]).toEqual([[1, 2]]);
+    expect(calls[4]).toEqual([]);
+    expect(calls[5]).toEqual([7]);
+    expect(calls[6]).toEqual([7]);
+    expect(calls[7]).toEqual([]);
+    expect(calls[8]).toEqual([]);
+    expect(calls[9]).toEqual([]);
+    expect(calls[10]).toEqual([]);
+    expect(calls[11]).toEqual([7]);
+    expect(calls[12]).toEqual([{ groupId: 3, tabIds: [7, 8] }]);
+    expect(calls[13]).toEqual([{ tabs: [7], windowId: 1 }]);
+    expect(calls[14]).toEqual([[7], { index: 0 }]);
+    expect(calls[15]).toEqual([1.25]);
+    expect(calls[16]).toEqual([7, 1.5]);
+    expect(calls[17]).toEqual([{ mode: 'automatic' }]);
+    expect(calls[18]).toEqual([7, { mode: 'manual' }]);
+    expect(calls[19]).toEqual([[7]]);
+    expect(calls[20]).toEqual([42]);
+    expect(calls[21]).toEqual([{ pinned: true }]);
+
+    expect(tabs.MAX_CAPTURE_VISIBLE_TAB_CALLS_PER_SECOND).toBe(10);
+    expect(tabs.SPLIT_VIEW_ID_NONE).toBe(-1);
+    expect(tabs.TAB_ID_NONE).toBe(-1);
+    expect(tabs.TAB_INDEX_NONE).toBe(-1);
+    expect(tabs.onAttached).toBe(onAttached);
+    expect(tabs.onDetached).toBe(onDetached);
+    expect(tabs.onHighlighted).toBe(onHighlighted);
+    expect(tabs.onMoved).toBe(onMoved);
+    expect(tabs.onReplaced).toBe(onReplaced);
+    expect(tabs.onZoomChange).toBe(onZoomChange);
+  });
+
   it('normalizes native promise rejections', async () => {
     const cause = new Error('query failed');
     const api = {

@@ -124,6 +124,63 @@ describe('action module', () => {
     }
   });
 
+  it('exposes action state getters and setters', async () => {
+    const calls: unknown[][] = [];
+    const onUserSettingsChanged = createEvent();
+    const actionArea = {
+      ...createAreaFixture(calls),
+      disable: createCallbackMethod(undefined, calls),
+      enable: createCallbackMethod(undefined, calls),
+      getBadgeBackgroundColor: createCallbackMethod([0, 0, 0, 0], calls),
+      getBadgeText: createCallbackMethod('ON', calls),
+      getBadgeTextColor: createCallbackMethod([255, 255, 255, 255], calls),
+      getPopup: createCallbackMethod('popup.html', calls),
+      getTitle: createCallbackMethod('My Extension', calls),
+      getUserSettings: createCallbackMethod({ isOnToolbar: true }, calls),
+      isEnabled: createCallbackMethod(true, calls),
+      setBadgeTextColor: createCallbackMethod(undefined, calls),
+      setPopup: createCallbackMethod(undefined, calls),
+      onUserSettingsChanged,
+    };
+    const api = { action: actionArea };
+    const action = createActionApi(
+      createChromeAdapter({ api, manifestVersion: 3 }),
+    );
+
+    await action.disable();
+    await action.enable(7);
+    await expect(action.getBadgeBackgroundColor({})).resolves.toEqual([
+      0, 0, 0, 0,
+    ]);
+    await expect(action.getBadgeText({ tabId: 7 })).resolves.toBe('ON');
+    await expect(action.getBadgeTextColor({})).resolves.toEqual([
+      255, 255, 255, 255,
+    ]);
+    await expect(action.getPopup({})).resolves.toBe('popup.html');
+    await expect(action.getTitle({})).resolves.toBe('My Extension');
+    await expect(action.getUserSettings()).resolves.toEqual({
+      isOnToolbar: true,
+    });
+    await expect(action.isEnabled(7)).resolves.toBe(true);
+    await action.setBadgeTextColor({ color: '#fff' });
+    await action.setPopup({ popup: 'popup.html' });
+    expect(action.onUserSettingsChanged).toBe(onUserSettingsChanged);
+
+    expect(calls).toEqual([
+      [],
+      [7],
+      [{}],
+      [{ tabId: 7 }],
+      [{}],
+      [{}],
+      [{}],
+      [],
+      [7],
+      [{ color: '#fff' }],
+      [{ popup: 'popup.html' }],
+    ]);
+  });
+
   it('passes action click events through unchanged', () => {
     const calls: unknown[][] = [];
     const actionArea = createAreaFixture(calls);

@@ -1,3 +1,4 @@
+import { resolveAdapter } from '../browser/resolve.ts';
 import { BrowserApiError, reportAsyncError } from '../shared/errors.ts';
 
 export type ContentScriptTimer = ReturnType<typeof globalThis.setTimeout>;
@@ -256,12 +257,7 @@ export function createContentScriptContext(
 }
 
 function getGlobalRuntime(): ContentScriptRuntime | undefined {
-  const global = globalThis as {
-    browser?: { readonly runtime?: ContentScriptRuntime };
-    chrome?: { readonly runtime?: ContentScriptRuntime };
-  };
-
-  return global.browser?.runtime ?? global.chrome?.runtime;
+  return resolveAdapter()?.namespace<ContentScriptRuntime>('runtime');
 }
 
 function getDefaultEventTarget(): EventTarget | undefined {

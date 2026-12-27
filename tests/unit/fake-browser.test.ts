@@ -26,6 +26,34 @@ describe('fake browser', () => {
     });
   });
 
+  it('returns and filters runtime contexts', async () => {
+    const fake = createFakeBrowser();
+    fake.contexts.push(
+      {
+        contextType: 'BACKGROUND',
+        contextId: 'bg',
+        tabId: -1,
+        frameId: -1,
+        windowId: -1,
+        incognito: false,
+      },
+      {
+        contextType: 'TAB',
+        contextId: 'tab-1',
+        tabId: 1,
+        frameId: 0,
+        windowId: 1,
+        documentUrl: 'https://example.com',
+        incognito: false,
+      },
+    );
+
+    await expect(fake.runtime.getContexts()).resolves.toHaveLength(2);
+    await expect(
+      fake.runtime.getContexts({ contextTypes: ['TAB'], tabIds: [1] }),
+    ).resolves.toEqual([fake.contexts[1]]);
+  });
+
   it('provides in-memory storage with change events', async () => {
     const fake = createFakeBrowser();
     const changes: unknown[] = [];

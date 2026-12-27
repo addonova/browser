@@ -7,6 +7,7 @@ import type {
 import {
   callAsync,
   callSync,
+  readNamespaceConstant,
   requireEvent,
 } from '../helpers.ts';
 import { withContextMenusNativeNamespace } from '../native-namespaces.ts';
@@ -48,6 +49,12 @@ export function createContextMenusApi(
         ['contextMenus', 'removeAll'],
       );
     },
+    get ACTION_MENU_TOP_LEVEL_LIMIT(): number | undefined {
+      return readNamespaceConstant<number>(adapter, [
+        'contextMenus',
+        'ACTION_MENU_TOP_LEVEL_LIMIT',
+      ]);
+    },
     get onClicked() {
       return requireEvent<
         ContextMenusApi['onClicked']
@@ -62,4 +69,6 @@ export type {
   ContextMenuOnClickData,
   ContextMenusApi,
   ContextMenuUpdateProperties,
+  ContextType,
+  ItemType,
 } from '../../types/context-menus.ts';

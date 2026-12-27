@@ -2,11 +2,16 @@ import type { BrowserAdapter } from '../../adapters/types.ts';
 import type {
   ActionApi,
   ActionArea,
+  ColorArray,
   OpenPopupOptions,
   SetBadgeBackgroundColorDetails,
+  SetBadgeTextColorDetails,
   SetBadgeTextDetails,
   SetIconDetails,
+  SetPopupDetails,
   SetTitleDetails,
+  TabDetails,
+  UserSettings,
 } from '../../types/action.ts';
 import { isManifestVersion } from '../../shared/capabilities.ts';
 import {
@@ -52,6 +57,65 @@ export function createActionApi(adapter: BrowserAdapter): ActionApi {
     get area() {
       return resolveActionArea(adapter);
     },
+    disable(tabId?: number): Promise<void> {
+      const target = [requireActionArea(adapter), 'disable'] as const;
+      return tabId === undefined
+        ? callAsync<void>(adapter, target)
+        : callAsync<void>(adapter, target, tabId);
+    },
+    enable(tabId?: number): Promise<void> {
+      const target = [requireActionArea(adapter), 'enable'] as const;
+      return tabId === undefined
+        ? callAsync<void>(adapter, target)
+        : callAsync<void>(adapter, target, tabId);
+    },
+    getBadgeBackgroundColor(details: TabDetails): Promise<ColorArray> {
+      return callAsync<ColorArray>(
+        adapter,
+        [requireActionArea(adapter), 'getBadgeBackgroundColor'],
+        details,
+      );
+    },
+    getBadgeText(details: TabDetails): Promise<string> {
+      return callAsync<string>(
+        adapter,
+        [requireActionArea(adapter), 'getBadgeText'],
+        details,
+      );
+    },
+    getBadgeTextColor(details: TabDetails): Promise<ColorArray> {
+      return callAsync<ColorArray>(
+        adapter,
+        [requireActionArea(adapter), 'getBadgeTextColor'],
+        details,
+      );
+    },
+    getPopup(details: TabDetails): Promise<string> {
+      return callAsync<string>(
+        adapter,
+        [requireActionArea(adapter), 'getPopup'],
+        details,
+      );
+    },
+    getTitle(details: TabDetails): Promise<string> {
+      return callAsync<string>(
+        adapter,
+        [requireActionArea(adapter), 'getTitle'],
+        details,
+      );
+    },
+    getUserSettings(): Promise<UserSettings> {
+      return callAsync<UserSettings>(
+        adapter,
+        [requireActionArea(adapter), 'getUserSettings'],
+      );
+    },
+    isEnabled(tabId?: number): Promise<boolean> {
+      const target = [requireActionArea(adapter), 'isEnabled'] as const;
+      return tabId === undefined
+        ? callAsync<boolean>(adapter, target)
+        : callAsync<boolean>(adapter, target, tabId);
+    },
     setBadgeText(details: SetBadgeTextDetails): Promise<void> {
       return callAsync<void>(
         adapter,
@@ -65,6 +129,20 @@ export function createActionApi(adapter: BrowserAdapter): ActionApi {
       return callAsync<void>(
         adapter,
         [requireActionArea(adapter), 'setBadgeBackgroundColor'],
+        details,
+      );
+    },
+    setBadgeTextColor(details: SetBadgeTextColorDetails): Promise<void> {
+      return callAsync<void>(
+        adapter,
+        [requireActionArea(adapter), 'setBadgeTextColor'],
+        details,
+      );
+    },
+    setPopup(details: SetPopupDetails): Promise<void> {
+      return callAsync<void>(
+        adapter,
+        [requireActionArea(adapter), 'setPopup'],
         details,
       );
     },
@@ -97,6 +175,11 @@ export function createActionApi(adapter: BrowserAdapter): ActionApi {
         ActionApi['onClicked']
       >(adapter, [requireActionArea(adapter), 'onClicked']);
     },
+    get onUserSettingsChanged() {
+      return requireEvent<
+        ActionApi['onUserSettingsChanged']
+      >(adapter, [requireActionArea(adapter), 'onUserSettingsChanged']);
+    },
   };
 }
 
@@ -104,13 +187,18 @@ export function createActionApi(adapter: BrowserAdapter): ActionApi {
 export type {
   ActionApi,
   ActionArea,
+  ColorArray,
   ColorValue,
   IconImageData,
   IconPath,
   OpenPopupOptions,
   SetBadgeBackgroundColorDetails,
+  SetBadgeTextColorDetails,
   SetBadgeTextDetails,
   SetIconDetails,
+  SetPopupDetails,
   SetTitleDetails,
   TabDetails,
+  UserSettings,
+  UserSettingsChange,
 } from '../../types/action.ts';

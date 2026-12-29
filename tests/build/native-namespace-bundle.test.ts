@@ -4,7 +4,11 @@ import type { BuildOptions, BuildResult } from 'guchho';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-import { auditExtension } from '../../src/audit/index.ts';
+import {
+  PERMISSION_DEFINITIONS,
+  auditExtension,
+  getPermissionSupport,
+} from '../../src/audit/index.ts';
 import type { ManifestLike } from '../../src/audit/index.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -20,27 +24,27 @@ const DEFINES: Record<Target, Record<string, string> | undefined> = {
 };
 
 const NAMESPACES = [
-  'storage',
-  'tabs',
-  'alarms',
-  'contextMenus',
-  'notifications',
-  'bookmarks',
-  'cookies',
-  'downloads',
-  'scripting',
-  'sessions',
-  'webNavigation',
-  'webRequest',
-] as const;
+  ...new Set(
+    PERMISSION_DEFINITIONS.flatMap((definition) => [...definition.namespaces]),
+  ),
+];
 
-const PERMISSIONS = [...NAMESPACES];
+function supportedNamespaces(target: Target): readonly string[] {
+  return target === 'runtime'
+    ? NAMESPACES
+    : NAMESPACES.filter(
+        (namespace) =>
+          getPermissionSupport(target, 3, namespace) === 'supported',
+      );
+}
 
-const MANIFEST: ManifestLike = {
-  manifest_version: 3,
-  permissions: PERMISSIONS,
-  host_permissions: ['https://*/*'],
-};
+function manifestFor(target: Target): ManifestLike {
+  return {
+    manifest_version: 3,
+    permissions: [...supportedNamespaces(target)],
+    host_permissions: ['https://*/*'],
+  };
+}
 
 async function bundle(target: Target): Promise<BuildResult> {
   const entry =
@@ -92,7 +96,13 @@ async function execute(
   return import(url) as Promise<Record<string, unknown>>;
 }
 
-function installChrome(): void {
+interface ChromeEnvironment {
+  readonly calls: string[];
+}
+
+function installChrome(): ChromeEnvironment {
+  const calls: string[] = [];
+
   (globalThis as Record<string, unknown>).chrome = {
     runtime: {
       id: 'build-test',
@@ -103,7 +113,35 @@ function installChrome(): void {
         callback([{ id: 1 }]);
       },
     },
+    offscreen: {
+      createDocument: (
+        _details: unknown,
+        callback?: (error?: unknown) => void,
+      ) => {
+        calls.push('createDocument');
+        callback?.();
+      },
+      hasDocument: (callback: (hasDocument: boolean) => void) => {
+        calls.push('hasDocument');
+        callback(true);
+      },
+      closeDocument: (callback?: (error?: unknown) => void) => {
+        calls.push('closeDocument');
+        callback?.();
+      },
+    },
+    tabCapture: {
+      getMediaStreamId: (
+        _options: unknown,
+        callback: (streamId: string) => void,
+      ) => {
+        calls.push('getMediaStreamId');
+        callback('stream-1');
+      },
+    },
   };
+
+  return { calls };
 }
 
 function removeGlobals(): void {
@@ -124,7 +162,7 @@ afterAll(async () => {
 });
 
 describe('permission API bundle references', () => {
-  it('emits chrome namespace literals for a Chrome build', async () => {
+  it('emits chrome namespace literals for every permission in a Chrome build', async () => {
     const result = await bundle('chrome');
     const output = text(result);
 
@@ -136,13 +174,19 @@ describe('permission API bundle references', () => {
     expect(output).not.toContain('__ADDONOVA_BROWSER__');
   });
 
-  it('emits browser namespace literals for a Firefox build', async () => {
+  it('emits browser namespace literals for supported permissions in a Firefox build', async () => {
     const result = await bundle('firefox');
     const output = text(result);
+    const supported = new Set(supportedNamespaces('firefox'));
 
     for (const namespace of NAMESPACES) {
-      expect(output).toContain(`browser.${namespace}`);
       expect(output).not.toContain(`chrome.${namespace}`);
+
+      if (supported.has(namespace)) {
+        expect(output).toContain(`browser.${namespace}`);
+      } else {
+        expect(output).not.toContain(`browser.${namespace}`);
+      }
     }
 
     expect(output).not.toContain('__ADDONOVA_BROWSER__');
@@ -169,12 +213,35 @@ describe('permission API bundle references', () => {
     await expect(queryTabs()).resolves.toBe(1);
   });
 
-  it('passes the permission audit for every target', async () => {
-    for (const target of ['chrome', 'firefox'] as const) {
+  it('executes offscreen and tabCapture calls through the resolved static namespace', async () => {
+    const result = await bundle('chrome');
+    const output = text(result);
+
+    expect(output).toContain('chrome.offscreen');
+    expect(output).toContain('chrome.tabCapture');
+
+    const environment = installChrome();
+
+    const module = await execute(result);
+    const useOffscreen = module.useOffscreen as () => Promise<void>;
+    const useTabCapture = module.useTabCapture as () => Promise<string>;
+
+    await expect(useOffscreen()).resolves.toBeUndefined();
+    await expect(useTabCapture()).resolves.toBe('stream-1');
+    expect(environment.calls).toEqual([
+      'createDocument',
+      'hasDocument',
+      'closeDocument',
+      'getMediaStreamId',
+    ]);
+  });
+
+  it('passes the permission audit for every permission and target', async () => {
+    for (const target of ['chrome', 'firefox', 'runtime'] as const) {
       const result = await bundle(target);
       const audit = auditExtension({
-        target,
-        manifest: MANIFEST,
+        target: target === 'runtime' ? 'chrome' : target,
+        manifest: manifestFor(target),
         code: text(result),
       });
 

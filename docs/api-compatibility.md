@@ -1,6 +1,6 @@
 # API Compatibility and Permissions
 
-Status: current implementation for `@addonova/browser` 0.4.0, including the
+Status: current implementation for `@addonova/browser` 0.4.1, including the
 Opera and Naver targets.
 
 The verified namespace/method matrix, manifest guidance, and source list are in

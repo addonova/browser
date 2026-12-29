@@ -5,6 +5,7 @@ import type {
   OffscreenReason,
 } from '../../types/offscreen.ts';
 import { callAsync } from '../helpers.ts';
+import { withOffscreenNativeNamespace } from '../native-namespaces.ts';
 
 const REASONS: readonly OffscreenReason[] = [
   'TESTING',
@@ -32,6 +33,7 @@ const Reason = Object.freeze(
 );
 
 export function createOffscreenApi(adapter: BrowserAdapter): OffscreenApi {
+  adapter = withOffscreenNativeNamespace(adapter);
   return {
     Reason,
     createDocument(details: CreateParameters): Promise<void> {

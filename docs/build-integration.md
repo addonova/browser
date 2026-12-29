@@ -160,6 +160,10 @@ set it to `3`.
 
 ## What is preserved and removed
 
+Internal `src/api/<namespace>/` modules are split into cohesive submodules for
+maintainability, but package entry exports and the public ESM surface remain the
+same.
+
 Verified against generated Guchho bundles in `tests/build/tree-shaking.test.ts`:
 
 - Chrome keeps `chrome` + shared `chromium`, removes Firefox and Edge.

@@ -231,3 +231,378 @@ export function withWebRequestNativeNamespace(
         : undefined,
   );
 }
+
+export function withManagementNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'management',
+    () =>
+      typeof __ADDONOVA_BROWSER__ === 'undefined' &&
+      typeof browser !== 'undefined'
+        ? browser.management
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.management
+        : undefined,
+  );
+}
+
+export function withOffscreenNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'offscreen',
+    () =>
+      typeof __ADDONOVA_BROWSER__ === 'undefined' &&
+      typeof browser !== 'undefined'
+        ? browser.offscreen
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.offscreen
+        : undefined,
+  );
+}
+
+export function withTabCaptureNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'tabCapture',
+    () =>
+      typeof __ADDONOVA_BROWSER__ === 'undefined' &&
+      typeof browser !== 'undefined'
+        ? browser.tabCapture
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.tabCapture
+        : undefined,
+  );
+}
+
+export function withBrowsingDataNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'browsingData',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.browsingData
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.browsingData
+        : undefined,
+  );
+}
+
+export function withHistoryNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'history',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.history
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.history
+        : undefined,
+  );
+}
+
+export function withIdleNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'idle',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.idle
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.idle
+        : undefined,
+  );
+}
+
+export function withIdentityNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'identity',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.identity
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.identity
+        : undefined,
+  );
+}
+
+export function withSearchNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'search',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.search
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.search
+        : undefined,
+  );
+}
+
+export function withSidePanelNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'sidePanel',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.sidePanel
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.sidePanel
+        : undefined,
+  );
+}
+
+export function withTabGroupsNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'tabGroups',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.tabGroups
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.tabGroups
+        : undefined,
+  );
+}
+
+export function withTopSitesNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'topSites',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.topSites
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.topSites
+        : undefined,
+  );
+}
+
+export function withDeclarativeNetRequestNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'declarativeNetRequest',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.declarativeNetRequest
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.declarativeNetRequest
+        : undefined,
+  );
+}
+
+export function withUserScriptsNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'userScripts',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.userScripts
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.userScripts
+        : undefined,
+  );
+}
+
+export function withDnsNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'dns',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.dns
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.dns
+        : undefined,
+  );
+}
+
+export function withPrivacyNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'privacy',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.privacy
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.privacy
+        : undefined,
+  );
+}
+
+export function withProxyNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'proxy',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.proxy
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.proxy
+        : undefined,
+  );
+}
+
+export function withPublicSuffixNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'publicSuffix',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.publicSuffix
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.publicSuffix
+        : undefined,
+  );
+}
+
+export function withStorageNativeNamespace(
+  adapter: BrowserAdapter,
+): BrowserAdapter {
+  return withNativeNamespace(
+    adapter,
+    'storage',
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ === 'firefox') &&
+      typeof browser !== 'undefined'
+        ? browser.storage
+        : undefined,
+    () =>
+      (typeof __ADDONOVA_BROWSER__ === 'undefined' ||
+        __ADDONOVA_BROWSER__ !== 'firefox') &&
+      typeof chrome !== 'undefined'
+        ? chrome.storage
+        : undefined,
+  );
+}

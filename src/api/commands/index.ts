@@ -20,7 +20,6 @@ export function createCommandsApi(
   };
 }
 
-
 export type {
   Command,
   CommandsApi,

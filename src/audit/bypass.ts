@@ -32,7 +32,6 @@ export interface BypassResult {
 
 export const DEFAULT_BYPASS_ALLOWLIST: readonly string[] = [
   'src/api/native-namespaces.ts',
-  'src/api/storage/native.ts',
   'src/testing/fake-browser.ts',
 ];
 

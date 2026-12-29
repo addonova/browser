@@ -1,6 +1,8 @@
 import { describe, expect, it } from '@guchho/test';
 
 import {
+  DEFAULT_BYPASS_ALLOWLIST,
+  PERMISSION_DEFINITIONS,
   auditExtension,
   auditSourceBypasses,
   isAllowedBypassPath,
@@ -160,7 +162,7 @@ describe('permission audit engine', () => {
 describe('source bypass audit', () => {
   it('allows explicitly allowlisted native namespace files', () => {
     expect(isAllowedBypassPath('src/api/native-namespaces.ts')).toBe(true);
-    expect(isAllowedBypassPath('src/api/storage/native.ts')).toBe(true);
+    expect(isAllowedBypassPath('src/testing/fake-browser.ts')).toBe(true);
     expect(isAllowedBypassPath('src/api/runtime/index.ts')).toBe(false);
 
     const result = auditSourceBypasses([
@@ -208,5 +210,24 @@ describe('source bypass audit', () => {
 
     expect(result.ok).toBe(true);
     expect(result.findings).toEqual([]);
+  });
+
+  it('keeps the bypass allowlist limited to native namespace adapters', () => {
+    expect(DEFAULT_BYPASS_ALLOWLIST).toEqual([
+      'src/api/native-namespaces.ts',
+      'src/testing/fake-browser.ts',
+    ]);
+  });
+
+  it('defines unique permissions and namespaces for every audited API', () => {
+    const permissions = PERMISSION_DEFINITIONS.map((item) => item.permission);
+    const namespaces = PERMISSION_DEFINITIONS.flatMap((item) => [
+      ...item.namespaces,
+    ]);
+
+    expect(new Set(permissions).size).toBe(permissions.length);
+    expect(new Set(namespaces).size).toBe(namespaces.length);
+    expect(namespaces).toContain('offscreen');
+    expect(namespaces).toContain('tabCapture');
   });
 });

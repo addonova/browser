@@ -1,68 +1,26 @@
 import type { BrowserAdapter } from '../../adapters/types.ts';
-import type {
-  ContextMenuCreateProperties,
-  ContextMenusApi,
-  ContextMenuUpdateProperties,
-} from '../../types/context-menus.ts';
-import {
-  callAsync,
-  callSync,
-  readNamespaceConstant,
-  requireEvent,
-} from '../helpers.ts';
+import type { ContextMenusApi } from '../../types/context-menus.ts';
+import { composeApi } from '../helpers.ts';
 import { withContextMenusNativeNamespace } from '../native-namespaces.ts';
+import { createContextMenusConstants } from './constants.ts';
+import { createContextMenusEvents } from './events.ts';
+import { createContextMenusMethods } from './methods.ts';
 
 export function createContextMenusApi(
   adapter: BrowserAdapter,
 ): ContextMenusApi {
-  adapter = withContextMenusNativeNamespace(adapter);
+  const nativeAdapter = withContextMenusNativeNamespace(adapter);
 
-  return {
-    create(createProperties: ContextMenuCreateProperties): string | number {
-      return callSync<string | number>(
-        adapter,
-        ['contextMenus', 'create'],
-        createProperties,
-      );
-    },
-    update(
-      id: string | number,
-      updateProperties: ContextMenuUpdateProperties,
-    ): Promise<void> {
-      return callAsync<void>(
-        adapter,
-        ['contextMenus', 'update'],
-        id,
-        updateProperties,
-      );
-    },
-    remove(id: string | number): Promise<void> {
-      return callAsync<void>(
-        adapter,
-        ['contextMenus', 'remove'],
-        id,
-      );
-    },
-    removeAll(): Promise<void> {
-      return callAsync<void>(
-        adapter,
-        ['contextMenus', 'removeAll'],
-      );
-    },
-    get ACTION_MENU_TOP_LEVEL_LIMIT(): number | undefined {
-      return readNamespaceConstant<number>(adapter, [
-        'contextMenus',
-        'ACTION_MENU_TOP_LEVEL_LIMIT',
-      ]);
-    },
-    get onClicked() {
-      return requireEvent<
-        ContextMenusApi['onClicked']
-      >(adapter, ['contextMenus', 'onClicked']);
-    },
-  };
+  return composeApi(
+    createContextMenusMethods(nativeAdapter),
+    createContextMenusEvents(nativeAdapter),
+    createContextMenusConstants(nativeAdapter),
+  );
 }
 
+export { createContextMenusConstants } from './constants.ts';
+export { createContextMenusEvents } from './events.ts';
+export { createContextMenusMethods } from './methods.ts';
 
 export type {
   ContextMenuCreateProperties,

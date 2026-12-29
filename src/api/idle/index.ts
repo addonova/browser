@@ -5,8 +5,10 @@ import {
   callSync,
   requireEvent,
 } from '../helpers.ts';
+import { withIdleNativeNamespace } from '../native-namespaces.ts';
 
 export function createIdleApi(adapter: BrowserAdapter): IdleApi {
+  adapter = withIdleNativeNamespace(adapter);
   return {
     getAutoLockDelay(): Promise<number> {
       return callAsync<number>(adapter, ['idle', 'getAutoLockDelay']);

@@ -3,7 +3,12 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-import { auditExtension, auditSourceBypasses } from '../dist/audit/index.js';
+import {
+  PERMISSION_DEFINITIONS,
+  auditExtension,
+  auditSourceBypasses,
+  getPermissionSupport,
+} from '../dist/audit/index.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fixtures = path.join(root, 'tests/build/fixtures');
@@ -16,31 +21,32 @@ const TARGETS = [
   'firefox',
   'opera',
   'naver',
+  'runtime',
 ];
 
-const NAMESPACES = [
-  'storage',
-  'tabs',
-  'alarms',
-  'contextMenus',
-  'notifications',
-  'bookmarks',
-  'cookies',
-  'downloads',
-  'scripting',
-  'sessions',
-  'webNavigation',
-  'webRequest',
-];
+const NAMESPACES = PERMISSION_DEFINITIONS.flatMap(
+  (definition) => [...definition.namespaces],
+);
 
-const MANIFEST = {
-  manifest_version: 3,
-  permissions: NAMESPACES,
-  host_permissions: ['https://*/*'],
-};
+function manifestFor(target) {
+  return {
+    manifest_version: 3,
+    permissions:
+      target === 'runtime'
+        ? NAMESPACES
+        : NAMESPACES.filter(
+            (permission) =>
+              getPermissionSupport(target, 3, permission) === 'supported',
+          ),
+    host_permissions: ['https://*/*'],
+  };
+}
 
 async function bundle(target) {
-  const entry = path.join(dist, 'entries', `${target}.js`);
+  const entry =
+    target === 'runtime'
+      ? path.join(dist, 'index.js')
+      : path.join(dist, 'entries', `${target}.js`);
 
   return build({
     absWorkingDir: root,
@@ -53,7 +59,9 @@ async function bundle(target) {
     treeShaking: true,
     write: false,
     minify: true,
-    define: { __ADDONOVA_BROWSER__: JSON.stringify(target) },
+    ...(target === 'runtime'
+      ? {}
+      : { define: { __ADDONOVA_BROWSER__: JSON.stringify(target) } }),
     alias: { '@addonova/browser': entry },
     logLevel: 'silent',
   });
@@ -105,20 +113,41 @@ if (sourceAudit.ok) {
 
 try {
   for (const target of TARGETS) {
-    const result = await bundle(target);
-    const audit = auditExtension({
-      target,
-      manifest: MANIFEST,
-      code: text(result),
+    const output = text(await bundle(target));
+    const expectedApi = target === 'firefox' ? 'browser' : 'chrome';
+    const missing = NAMESPACES.filter((namespace) => {
+      if (
+        target !== 'runtime' &&
+        getPermissionSupport(target, 3, namespace) !== 'supported'
+      ) {
+        return false;
+      }
+
+      return (
+        !output.includes(`${expectedApi}.${namespace}`) ||
+        (target === 'runtime' && !output.includes(`browser.${namespace}`))
+      );
     });
 
-    if (audit.ok) {
+    const audit = auditExtension({
+      target: target === 'runtime' ? 'chrome' : target,
+      manifest: manifestFor(target),
+      code: output,
+    });
+
+    if (audit.ok && missing.length === 0) {
       console.log(`[${target}] ok (${audit.findings.length} findings)`);
       continue;
     }
 
     failed = true;
     console.error(`[${target}] failed`);
+
+    for (const namespace of missing) {
+      console.error(
+        `  - error MISSING_STATIC_NAMESPACE: ${expectedApi}.${namespace}`,
+      );
+    }
 
     for (const finding of audit.findings) {
       console.error(

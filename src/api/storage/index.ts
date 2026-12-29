@@ -7,14 +7,17 @@ import type {
   StorageKeys,
 } from '../../types/storage.ts';
 import {
+  callAsync,
   isCapabilityAvailable,
   requireEvent,
 } from '../helpers.ts';
+import { withStorageNativeNamespace } from '../native-namespaces.ts';
 import { createStorageArea } from './area.ts';
 import { createStorageItem } from './item.ts';
-import { callStorageMethod } from './native.ts';
 
 export function createStorageApi(adapter: BrowserAdapter): StorageApi {
+  adapter = withStorageNativeNamespace(adapter);
+
   return {
     defineItem<T>(
       key: string,
@@ -42,8 +45,12 @@ export function createStorageApi(adapter: BrowserAdapter): StorageApi {
       keys?: StorageKeys | null,
     ): Promise<number> {
       return keys === undefined || keys === null
-        ? callStorageMethod<number>(adapter, area, 'getBytesInUse', [])
-        : callStorageMethod<number>(adapter, area, 'getBytesInUse', [keys]);
+        ? callAsync<number>(adapter, ['storage', area, 'getBytesInUse'])
+        : callAsync<number>(
+            adapter,
+            ['storage', area, 'getBytesInUse'],
+            keys,
+          );
     },
     get onChanged() {
       return requireEvent<

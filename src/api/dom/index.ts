@@ -13,3 +13,5 @@ export function createDomApi(adapter: BrowserAdapter): DomApi {
     },
   };
 }
+
+export type { DomApi } from '../../types/dom.ts';

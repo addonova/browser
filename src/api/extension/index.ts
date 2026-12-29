@@ -1,98 +1,29 @@
 import type { BrowserAdapter } from '../../adapters/types.ts';
-import type { BrowserEvent } from '../../shared/events.ts';
-import type {
+import type { ExtensionApi } from '../../types/extension.ts';
+import { composeApi } from '../helpers.ts';
+import { createExtensionConstants } from './constants.ts';
+import { createExtensionEvents } from './events.ts';
+import { createExtensionMethods } from './methods.ts';
+import { createExtensionProperties } from './properties.ts';
+
+export function createExtensionApi(adapter: BrowserAdapter): ExtensionApi {
+  return composeApi(
+    createExtensionMethods(adapter),
+    createExtensionConstants(adapter),
+    createExtensionProperties(adapter),
+    createExtensionEvents(adapter),
+  );
+}
+
+export { createExtensionConstants } from './constants.ts';
+export { createExtensionEvents } from './events.ts';
+export { createExtensionMethods } from './methods.ts';
+export { createExtensionProperties } from './properties.ts';
+
+export type {
   ExtensionApi,
   ExtensionLastError,
   ExtensionRequestListener,
   ExtensionViewFetchProperties,
+  ExtensionViewType,
 } from '../../types/extension.ts';
-import {
-  callAsync,
-  callSync,
-  readNamespaceConstant,
-  tryGetEvent,
-} from '../helpers.ts';
-
-export function createExtensionApi(adapter: BrowserAdapter): ExtensionApi {
-  return {
-    get inIncognitoContext(): boolean {
-      return (
-        readNamespaceConstant<boolean>(adapter, [
-          'extension',
-          'inIncognitoContext',
-        ]) ?? false
-      );
-    },
-    get lastError(): ExtensionLastError | undefined {
-      return readNamespaceConstant<ExtensionLastError>(adapter, [
-        'extension',
-        'lastError',
-      ]);
-    },
-    get getExtensionTabs(): (() => Window[]) | undefined {
-      return readNamespaceConstant<() => Window[]>(adapter, [
-        'extension',
-        'getExtensionTabs',
-      ]);
-    },
-    get getURL(): ((path: string) => string) | undefined {
-      return readNamespaceConstant<(path: string) => string>(adapter, [
-        'extension',
-        'getURL',
-      ]);
-    },
-    get sendRequest():
-      | ((
-          extensionIdOrRequest: unknown,
-          request?: unknown,
-          responseCallback?: (response?: unknown) => void,
-        ) => void)
-      | undefined {
-      return readNamespaceConstant<
-        (
-          extensionIdOrRequest: unknown,
-          request?: unknown,
-          responseCallback?: (response?: unknown) => void,
-        ) => void
-      >(adapter, ['extension', 'sendRequest']);
-    },
-    get onRequest(): BrowserEvent<ExtensionRequestListener> | undefined {
-      return tryGetEvent<BrowserEvent<ExtensionRequestListener>>(adapter, [
-        'extension',
-        'onRequest',
-      ]);
-    },
-    get onRequestExternal(): BrowserEvent<ExtensionRequestListener> | undefined {
-      return tryGetEvent<BrowserEvent<ExtensionRequestListener>>(adapter, [
-        'extension',
-        'onRequestExternal',
-      ]);
-    },
-    getBackgroundPage(): Window | undefined {
-      return callSync<Window | undefined>(adapter, [
-        'extension',
-        'getBackgroundPage',
-      ]);
-    },
-    getViews(fetchProperties?: ExtensionViewFetchProperties): Window[] {
-      return fetchProperties === undefined
-        ? callSync<Window[]>(adapter, ['extension', 'getViews'])
-        : callSync<Window[]>(adapter, ['extension', 'getViews'], fetchProperties);
-    },
-    isAllowedFileSchemeAccess(): Promise<boolean> {
-      return callAsync<boolean>(adapter, [
-        'extension',
-        'isAllowedFileSchemeAccess',
-      ]);
-    },
-    isAllowedIncognitoAccess(): Promise<boolean> {
-      return callAsync<boolean>(adapter, [
-        'extension',
-        'isAllowedIncognitoAccess',
-      ]);
-    },
-    setUpdateUrlData(data: string): void {
-      callSync<void>(adapter, ['extension', 'setUpdateUrlData'], data);
-    },
-  };
-}

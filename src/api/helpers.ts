@@ -219,6 +219,74 @@ export function isCapabilityAvailable(
   }
 }
 
+type UnionToIntersection<T> = (
+  T extends unknown ? (arg: T) => void : never
+) extends (arg: infer I) => void
+  ? I
+  : never;
+
+export function composeApi<const TParts extends readonly object[]>(
+  ...sources: TParts
+): UnionToIntersection<TParts[number]> {
+  const api: Record<PropertyKey, unknown> = {};
+
+  for (const source of sources) {
+    Object.defineProperties(api, Object.getOwnPropertyDescriptors(source));
+  }
+
+  return api as UnionToIntersection<TParts[number]>;
+}
+
+type EventPropertyKeys<T> = {
+  [K in keyof T]: T[K] extends BrowserEvent ? K : never;
+}[keyof T] & string;
+
+export function defineEventGetters<
+  TApi,
+  TKey extends EventPropertyKeys<TApi>,
+>(
+  adapter: BrowserAdapter,
+  path: ApiPath | ((name: TKey) => ApiPath),
+  names: readonly TKey[],
+): { readonly [K in TKey]: TApi[K] } {
+  const result = {} as { readonly [K in TKey]: TApi[K] };
+
+  for (const name of names) {
+    Object.defineProperty(result, name, {
+      get: () =>
+        requireEvent<BrowserEvent>(
+          adapter,
+          typeof path === 'function' ? path(name) : [...path, name],
+        ),
+      enumerable: true,
+      configurable: true,
+    });
+  }
+
+  return result;
+}
+
+export function defineConstantGetters<const TConstants extends object>(
+  adapter: BrowserAdapter,
+  path: ApiPath,
+  specs: TConstants,
+): TConstants {
+  const result = {} as TConstants;
+
+  for (const name of Object.keys(specs) as (keyof TConstants & string)[]) {
+    const fallback = specs[name];
+
+    Object.defineProperty(result, name, {
+      get: () =>
+        readNamespaceConstant<unknown>(adapter, [...path, name]) ?? fallback,
+      enumerable: true,
+      configurable: true,
+    });
+  }
+
+  return result;
+}
+
 function capabilityQuery(path: ApiPath): CapabilityQuery {
   const namespace = path[0];
 

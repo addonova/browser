@@ -6,11 +6,12 @@ import type {
   StorageItems,
   StorageKeys,
 } from '../../types/storage.ts';
-import { requireEvent } from '../helpers.ts';
 import {
-  callStorageMethod,
-  readStorageAreaConstant,
-} from './native.ts';
+  callAsync,
+  readNamespaceConstant,
+  requireEvent,
+} from '../helpers.ts';
+import { withStorageNativeNamespace } from '../native-namespaces.ts';
 
 const AREA_CONSTANTS: Record<StorageAreaName, readonly string[]> = {
   local: ['QUOTA_BYTES'],
@@ -32,16 +33,18 @@ export function createStorageArea<
   adapter: BrowserAdapter,
   area: StorageAreaName,
 ): StorageArea<T> {
+  adapter = withStorageNativeNamespace(adapter);
+
   const get = ((keys?: unknown): Promise<StorageItems> =>
     keys === undefined
-      ? callStorageMethod<StorageItems>(adapter, area, 'get', [])
-      : callStorageMethod<StorageItems>(adapter, area, 'get', [keys])) as
+      ? callAsync<StorageItems>(adapter, ['storage', area, 'get'])
+      : callAsync<StorageItems>(adapter, ['storage', area, 'get'], keys)) as
     unknown as StorageArea<T>['get'];
 
   const storageArea = {
     get,
     set(items: Partial<T> | StorageItems): Promise<void> {
-      return callStorageMethod<void>(adapter, area, 'set', [items]);
+      return callAsync<void>(adapter, ['storage', area, 'set'], items);
     },
     remove(
       keys:
@@ -50,23 +53,29 @@ export function createStorageArea<
         | StorageKeys
         | null,
     ): Promise<void> {
-      return callStorageMethod<void>(adapter, area, 'remove', [keys]);
+      return callAsync<void>(adapter, ['storage', area, 'remove'], keys);
     },
     clear(): Promise<void> {
-      return callStorageMethod<void>(adapter, area, 'clear', []);
+      return callAsync<void>(adapter, ['storage', area, 'clear']);
     },
     getBytesInUse(keys?: StorageKeys | null): Promise<number> {
       return keys === undefined || keys === null
-        ? callStorageMethod<number>(adapter, area, 'getBytesInUse', [])
-        : callStorageMethod<number>(adapter, area, 'getBytesInUse', [keys]);
+        ? callAsync<number>(adapter, ['storage', area, 'getBytesInUse'])
+        : callAsync<number>(
+            adapter,
+            ['storage', area, 'getBytesInUse'],
+            keys,
+          );
     },
     getKeys(): Promise<string[]> {
-      return callStorageMethod<string[]>(adapter, area, 'getKeys', []);
+      return callAsync<string[]>(adapter, ['storage', area, 'getKeys']);
     },
     setAccessLevel(accessOptions: SetAccessLevelOptions): Promise<void> {
-      return callStorageMethod<void>(adapter, area, 'setAccessLevel', [
+      return callAsync<void>(
+        adapter,
+        ['storage', area, 'setAccessLevel'],
         accessOptions,
-      ]);
+      );
     },
     get onChanged() {
       return requireEvent<StorageArea<T>['onChanged']>(adapter, [
@@ -79,7 +88,12 @@ export function createStorageArea<
 
   for (const name of AREA_CONSTANTS[area]) {
     Object.defineProperty(storageArea, name, {
-      get: () => readStorageAreaConstant(adapter, area, name),
+      get: () =>
+        readNamespaceConstant<number | undefined>(adapter, [
+          'storage',
+          area,
+          name,
+        ]),
       enumerable: true,
       configurable: true,
     });

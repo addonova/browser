@@ -34,6 +34,23 @@ The repository already sets the required `allowScripts` entry and `.npmrc`
 - Update the compatibility matrix and permission mapping when browser behavior
   changes.
 
+## API module structure
+
+Each `src/api/<ns>/` folder follows the `src/api/storage/` layout:
+
+- `index.ts` composes `create<Ns>Api(adapter)` from cohesive submodules, wires
+  `with<Ns>NativeNamespace` when the namespace is permission-gated, and
+  re-exports its public types. Keep it thin and side-effect free.
+- Split implementation by responsibility: domain factories (like `storage/area.ts`
+  and `storage/item.ts`), `methods.ts`, `events.ts`, `constants.ts`, and
+  `helpers.ts`. Group by cohesion, not one file per method.
+- Use the shared `composeApi`, `defineEventGetters`, and `defineConstantGetters`
+  helpers in `src/api/helpers.ts` so getters stay lazy and type coverage is
+  checked. Do not spread objects with getters.
+- Only emit static `chrome.<ns>` / `browser.<ns>` literals through
+  `src/api/native-namespaces.ts` for namespaces listed in
+  `PERMISSION_DEFINITIONS`.
+
 ## Verification before a pull request
 
 ```sh

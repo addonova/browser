@@ -1,53 +1,21 @@
 import type { BrowserAdapter } from '../../adapters/types.ts';
-import type {
-  HistoryApi,
-  HistoryDeleteRange,
-  HistoryItem,
-  HistorySearchQuery,
-  UrlDetails,
-  VisitItem,
-} from '../../types/history.ts';
-import {
-  callAsync,
-  requireEvent,
-} from '../helpers.ts';
+import type { HistoryApi } from '../../types/history.ts';
+import { composeApi } from '../helpers.ts';
+import { withHistoryNativeNamespace } from '../native-namespaces.ts';
+import { createHistoryEvents } from './events.ts';
+import { createHistoryMethods } from './methods.ts';
 
 export function createHistoryApi(adapter: BrowserAdapter): HistoryApi {
-  return {
-    addUrl(details: UrlDetails): Promise<void> {
-      return callAsync<void>(adapter, ['history', 'addUrl'], details);
-    },
-    deleteAll(): Promise<void> {
-      return callAsync<void>(adapter, ['history', 'deleteAll']);
-    },
-    deleteRange(range: HistoryDeleteRange): Promise<void> {
-      return callAsync<void>(adapter, ['history', 'deleteRange'], range);
-    },
-    deleteUrl(details: UrlDetails): Promise<void> {
-      return callAsync<void>(adapter, ['history', 'deleteUrl'], details);
-    },
-    getVisits(details: UrlDetails): Promise<VisitItem[]> {
-      return callAsync<VisitItem[]>(
-        adapter,
-        ['history', 'getVisits'],
-        details,
-      );
-    },
-    search(query: HistorySearchQuery): Promise<HistoryItem[]> {
-      return callAsync<HistoryItem[]>(adapter, ['history', 'search'], query);
-    },
-    get onVisited() {
-      return requireEvent<
-        HistoryApi['onVisited']
-      >(adapter, ['history', 'onVisited']);
-    },
-    get onVisitRemoved() {
-      return requireEvent<
-        HistoryApi['onVisitRemoved']
-      >(adapter, ['history', 'onVisitRemoved']);
-    },
-  };
+  const nativeAdapter = withHistoryNativeNamespace(adapter);
+
+  return composeApi(
+    createHistoryMethods(nativeAdapter),
+    createHistoryEvents(nativeAdapter),
+  );
 }
+
+export { createHistoryEvents } from './events.ts';
+export { createHistoryMethods } from './methods.ts';
 
 export type {
   HistoryApi,

@@ -43,7 +43,6 @@ export function createI18nApi(adapter: BrowserAdapter): I18nApi {
   };
 }
 
-
 export type {
   DetectedLanguage,
   GetMessageOptions,

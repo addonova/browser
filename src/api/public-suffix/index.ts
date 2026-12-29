@@ -4,10 +4,12 @@ import type {
   PublicSuffixApi,
 } from '../../types/public-suffix.ts';
 import { callSync } from '../helpers.ts';
+import { withPublicSuffixNativeNamespace } from '../native-namespaces.ts';
 
 export function createPublicSuffixApi(
   adapter: BrowserAdapter,
 ): PublicSuffixApi {
+  adapter = withPublicSuffixNativeNamespace(adapter);
   return {
     getDomain(
       hostname: string,
@@ -38,3 +40,9 @@ export function createPublicSuffixApi(
     },
   };
 }
+
+export type {
+  DomainEncoding,
+  DomainOptions,
+  PublicSuffixApi,
+} from '../../types/public-suffix.ts';

@@ -9,6 +9,7 @@ import type {
 } from '../../types/storage.ts';
 import { BrowserApiError, reportAsyncError } from '../../shared/errors.ts';
 import { requireEvent } from '../helpers.ts';
+import { withStorageNativeNamespace } from '../native-namespaces.ts';
 import { createStorageArea } from './area.ts';
 
 const META_SUFFIX = '::meta';
@@ -18,6 +19,7 @@ export function createStorageItem<T>(
   key: string,
   options: StorageItemOptions<T> = {},
 ): StorageItem<T> {
+  adapter = withStorageNativeNamespace(adapter);
   const area = options.area ?? 'local';
   const storageArea = createStorageArea(adapter, area);
   const metaKey = `${key}${META_SUFFIX}`;

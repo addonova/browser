@@ -7,6 +7,14 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-29
+
+### Changed
+
+- Modularized `src/api/<ns>/` implementations into thin factory barrels with
+  cohesive submodules (matching the `storage` layout) and shared internal
+  getter/composition helpers; no public API or runtime behavior changes.
+
 ## [0.4.0] - 2026-12-26
 
 ### Added

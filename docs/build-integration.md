@@ -161,8 +161,22 @@ set it to `3`.
 ## What is preserved and removed
 
 Internal `src/api/<namespace>/` modules are split into cohesive submodules for
-maintainability, but package entry exports and the public ESM surface remain the
-same.
+maintainability; package entry exports and the public ESM surface remain the
+same. See [`api-module-authoring.md`](./api-module-authoring.md) for the
+internal authoring pattern and helper examples.
+
+- `index.ts` in each `src/api/<ns>/` is a thin factory barrel: composes
+  `create<Ns>Api(adapter)`, wires `with<Ns>NativeNamespace` for
+  permission-gated namespaces, and re-exports public types.
+- Implementation lives in cohesive submodules (for example `methods.ts`,
+  `events.ts`, `constants.ts`, domain files like `storage/area.ts` and
+  `storage/item.ts`), not one file per method.
+- Shared internal helpers (`composeApi`, `defineEventGetters`,
+  `defineConstantGetters`) preserve lazy getter semantics and avoid
+  getter-eager object spreads; API modules remain side-effect free.
+- Static `chrome.<ns>` / `browser.<ns>` literals remain limited to
+  `src/api/native-namespaces.ts` for namespaces listed in
+  `PERMISSION_DEFINITIONS`, so audit/tree-shaking behavior is unchanged.
 
 Verified against generated Guchho bundles in `tests/build/tree-shaking.test.ts`:
 

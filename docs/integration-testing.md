@@ -18,9 +18,13 @@ Validate the publishable package:
 
 ```sh
 npm pack
-npx publint ./addonova-browser-0.3.0.tgz
-npx @arethetypeswrong/cli ./addonova-browser-0.3.0.tgz --profile esm-only
+TARBALL="$(npm pack --json | node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(0,'utf8'))[0].filename)")"
+npx publint "./$TARBALL"
+npx @arethetypeswrong/cli "./$TARBALL" --profile esm-only
 ```
+
+Or run `npm pack` once and pass the generated `addonova-browser-<version>.tgz`
+filename to `publint`/`attw`.
 
 The package is ESM-only. The `node16-cjs` and `node10` resolutions are ignored
 by the `esm-only` profile; `node16` from ESM and bundler resolution must pass.

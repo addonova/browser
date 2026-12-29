@@ -51,6 +51,9 @@ Each `src/api/<ns>/` folder follows the `src/api/storage/` layout:
   `src/api/native-namespaces.ts` for namespaces listed in
   `PERMISSION_DEFINITIONS`.
 
+See [`docs/api-module-authoring.md`](./docs/api-module-authoring.md) for code
+examples and helper usage details.
+
 ## Verification before a pull request
 
 ```sh

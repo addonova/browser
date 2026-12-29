@@ -7,7 +7,9 @@ The verified namespace/method matrix, manifest guidance, and source list are in
 [`compatibility-matrix.md`](./compatibility-matrix.md). The 0.2.2 baseline was
 checked against MDN browser-compat-data and official browser documentation on
 2026-11-09; the 0.4.0 additions were checked against official Chrome extension
-API docs and MDN WebExtensions docs on 2026-12-27.
+API docs and MDN WebExtensions docs on 2026-12-27. The 0.4.1 release is an
+internal API-module refactor only (no namespace, method, permission, manifest, or
+runtime behavior changes).
 
 Legend: supported · conditional · unavailable
 

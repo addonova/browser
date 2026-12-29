@@ -1,9 +1,13 @@
 # Compatibility Matrix
 
-Status: current verified matrix for `@addonova/browser` 0.4.0, including the
+Status: current verified matrix for `@addonova/browser` 0.4.1, including the
 Opera and Naver targets and the Phase 1–2 API completions.
 
 Verification date: 2026-12-27; original 0.2.2 baseline verified on 2026-11-09.
+0.4.1 note (2026-12-29): internal `src/api/<ns>/` modularization only (thin
+factory barrels + cohesive submodules, shared internal getter/composition
+helpers). No namespace, method, permission, manifest, export, or runtime
+behavior changes; the verified compatibility surface is unchanged.
 
 Scope: the API surface implemented by this package. A row describes what the
 library delegates to, not every API exposed by every browser. The library never
